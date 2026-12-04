@@ -3,6 +3,7 @@
 // Run: dotnet run --project tests/HostEditRegression/HostEditRegression.csproj
 
 using TrojanPlusApp.Models;
+using TrojanPlusApp.Resx;
 using TrojanPlusApp.Services;
 using TrojanPlusApp.ViewModels;
 
@@ -58,6 +59,34 @@ Check(gsoProperty != null, "Host must persist EnableQuicGso");
 Check((bool)gsoProperty!.GetValue(new HostModel())!, "New host must enable GSO by default");
 Check((bool)gsoProperty.GetValue(oldHost)!, "Old host JSON must enable GSO by default");
 var viewModel = new HostsViewModel();
+var dataPath = TrojanPlusApp.App.Instance.DataPathParent;
+Directory.CreateDirectory(dataPath);
+File.WriteAllText(Path.Combine(dataPath, "version"), Microsoft.Maui.Essentials.VersionTracking.CurrentVersion);
+var bundledFiles = new (string Name, string Content)[]
+{
+    ("gfw_list", TextResource.gfwlist),
+    ("cn_ips_list", TextResource.cn_mainland_ips),
+    ("cacert", TextResource.cacert),
+};
+var bundledHost = Host("bundled-files");
+foreach (var (name, content) in bundledFiles)
+{
+    var path = Path.Combine(dataPath, name);
+    File.WriteAllText(path, new string('x', content.Length));
+    bundledHost.PrepareConfig(viewModel);
+    Check(File.ReadAllText(path) == content, $"Refresh stale {name} even when version is unchanged");
+
+    File.SetLastWriteTimeUtc(path, DateTime.UnixEpoch.AddDays(1));
+    var oldWriteTime = File.GetLastWriteTimeUtc(path);
+    bundledHost.PrepareConfig(viewModel);
+    Check(File.GetLastWriteTimeUtc(path) == oldWriteTime, $"Do not rewrite identical {name}");
+
+    File.Delete(path);
+    bundledHost.PrepareConfig(viewModel);
+    Check(File.ReadAllText(path) == content, $"Restore missing {name}");
+}
+Console.WriteLine("PASS: stale, identical and missing bundled files with no version change.");
+
 foreach (bool quic in new[] { false, true })
 foreach (bool gso in new[] { false, true })
 {
