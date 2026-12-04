@@ -25,7 +25,6 @@ namespace TrojanPlusApp.Models
     using System.IO;
     using System.Text;
     using Microsoft.Maui.Controls;
-    using Microsoft.Maui.Essentials;
     using Newtonsoft.Json;
     using TrojanPlusApp.Behaviors;
     using TrojanPlusApp.ViewModels;
@@ -375,26 +374,16 @@ namespace TrojanPlusApp.Models
         {
             string config = ConfigTemplate;
 
-            string appVersion = VersionTracking.CurrentVersion;
-
-            string version_path = Path.Combine(App.Instance.DataPathParent, "version");
             string gfwlist_path = Path.Combine(App.Instance.DataPathParent, "gfw_list");
             string cn_ips_path = Path.Combine(App.Instance.DataPathParent, "cn_ips_list");
             string cert_path = Path.Combine(App.Instance.DataPathParent, "cacert");
 
-            if (!Directory.Exists(App.Instance.DataPathParent))
-            {
-                Directory.CreateDirectory(App.Instance.DataPathParent);
-            }
+            Directory.CreateDirectory(App.Instance.DataPathParent);
 
-            if (!File.Exists(version_path) || File.ReadAllText(version_path) != appVersion)
-            {
-                File.WriteAllText(version_path, appVersion);
-
-                File.WriteAllText(gfwlist_path, Resx.TextResource.gfwlist);
-                File.WriteAllText(cn_ips_path, Resx.TextResource.cn_mainland_ips);
-                File.WriteAllText(cert_path, Resx.TextResource.cacert);
-            }
+            // Installs without a version bump must still refresh bundled files.
+            WriteIfDifferent(gfwlist_path, Resx.TextResource.gfwlist);
+            WriteIfDifferent(cn_ips_path, Resx.TextResource.cn_mainland_ips);
+            WriteIfDifferent(cert_path, Resx.TextResource.cacert);
 
             config = config.Replace("${run_type}", "client_tun");
             config = config.Replace("${remote_addr}", HostAddress);
@@ -484,6 +473,14 @@ namespace TrojanPlusApp.Models
             config = config.Replace("${route.white_ips}", white_ips_path);
 
             return config;
+        }
+
+        private static void WriteIfDifferent(string path, string content)
+        {
+            if (!File.Exists(path) || File.ReadAllText(path) != content)
+            {
+                File.WriteAllText(path, content);
+            }
         }
     }
 }

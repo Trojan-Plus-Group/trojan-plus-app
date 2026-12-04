@@ -60,8 +60,8 @@ namespace TrojanPlusApp.Resx
         public const string Hosts_BtnDisconnect = "Disconnect";
         public const string Hosts_BtnConnect = "Connect";
         public const string Menu_HostsViewTitle = "Hosts";
-        public static string gfwlist => string.Empty;
-        public static string cn_mainland_ips => string.Empty;
-        public static string cacert => string.Empty;
+        public static string gfwlist => "example.com\n";
+        public static string cn_mainland_ips => "1.0.1.0/24\n2409:8c20::/32\n";
+        public static string cacert => "test CA bundle\n";
     }
 }
