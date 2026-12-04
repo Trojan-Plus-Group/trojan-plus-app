@@ -415,6 +415,18 @@ Android 10+ 注意， 由于用户隐私更加严格，无法得到 SSID， 所�
   <data name="New_DebugLogCopiedTail" xml:space="preserve">
     <value>为适应剪贴板容量，仅复制了日志的最新部分。分享日志可导出完整日志文件。</value>
   </data>
+  <data name="New_EnableTunIPv6" xml:space="preserve">
+    <value>代理 IPv6 流量</value>
+  </data>
+  <data name="New_EnableTunIPv6Detail" xml:space="preserve">
+    <value>让 IPv6 流量也经过 VPN。关闭后，VPN 开启期间 IPv6 流量被阻断，应用改用 IPv4 经代理访问。</value>
+  </data>
+  <data name="New_QuicPreferIPv6" xml:space="preserve">
+    <value>QUIC 优先使用 IPv6</value>
+  </data>
+  <data name="New_QuicPreferIPv6Detail" xml:space="preserve">
+    <value>本机有可用的 IPv6 路由且服务器有 IPv6 地址时，QUIC 通过 IPv6 连接服务器，否则用 IPv4。IPv6 连续失败 3 次后改用 IPv4，直到下次重新连接。只影响 QUIC 连服务器这一段，不影响哪些流量走代理。</value>
+  </data>
   <data name="New_EnableQuicGso" xml:space="preserve">
     <value>启用 QUIC GSO</value>
   </data>

@@ -307,6 +307,20 @@ namespace TrojanPlusApp.Droid
                         builder.AddRoute(VpnDnsServer, 32);
                     }
 
+                    bool enableTunIPv6 = VpnRunConfig.HasTunIPv6(configFile);
+
+                    // Without an IPv6 address or route, Android blocks VPN apps' IPv6 traffic so they fall back to IPv4.
+                    if (enableTunIPv6)
+                    {
+                        builder.AddAddress(HostModel.TunGateWayIPv6, HostModel.TunIPv6Prefix)
+                               .AddDnsServer(HostModel.TunNetIPv6);
+                    }
+
+                    foreach (var (address, prefix) in VpnRunConfig.GetTunIPv6Routes(route, enableTunIPv6))
+                    {
+                        builder.AddRoute(address, prefix);
+                    }
+
                     vpnFD = builder.Establish();
                     if (vpnFD == null)
                     {

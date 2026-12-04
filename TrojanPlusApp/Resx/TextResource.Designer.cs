@@ -491,6 +491,42 @@ namespace TrojanPlusApp.Resx {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Proxy IPv6 traffic.
+        /// </summary>
+        public static string New_EnableTunIPv6 {
+            get {
+                return ResourceManager.GetString("New_EnableTunIPv6", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string describing IPv6 traffic routing.
+        /// </summary>
+        public static string New_EnableTunIPv6Detail {
+            get {
+                return ResourceManager.GetString("New_EnableTunIPv6Detail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Prefer IPv6 for QUIC.
+        /// </summary>
+        public static string New_QuicPreferIPv6 {
+            get {
+                return ResourceManager.GetString("New_QuicPreferIPv6", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string describing QUIC IPv6 preference.
+        /// </summary>
+        public static string New_QuicPreferIPv6Detail {
+            get {
+                return ResourceManager.GetString("New_QuicPreferIPv6Detail", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string for New_QuicTxUdpPayload.
         /// </summary>
         public static string New_QuicTxUdpPayload {

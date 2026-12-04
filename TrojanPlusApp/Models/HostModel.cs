@@ -34,6 +34,9 @@ namespace TrojanPlusApp.Models
     {
         public const string TunGateWayIP = "10.233.233.1";
         public const string TunNetIP = "10.233.233.2";
+        public const string TunGateWayIPv6 = "fd00:233:233::1";
+        public const string TunNetIPv6 = "fd00:233:233::2";
+        public const int TunIPv6Prefix = 64;
         public const int TunMtu = 1500;
 
         public enum RouteType
@@ -52,6 +55,7 @@ namespace TrojanPlusApp.Models
         public string Password { get; set; } = string.Empty;
         public bool SSLVerify { get; set; } = true;
         public RouteType Route { get; set; } = RouteType.Route_all;
+        public bool EnableTunIPv6 { get; set; } = true;
         public string UpStreamNS { get; set; } = "114.114.114.114";
         public string GFWUpStreamNS { get; set; } = "8.8.8.8";
 
@@ -70,6 +74,7 @@ namespace TrojanPlusApp.Models
         }
 
         public bool EnableQuicGso { get; set; } = true;
+        public bool QuicPreferIPv6 { get; set; } = true;
 
         // 0 = core default (Chrome, 1250); otherwise 1200..1452.
         public int QuicTxUdpPayloadSize { get; set; } = 0;
@@ -322,6 +327,7 @@ namespace TrojanPlusApp.Models
         "    \"quic\": {\n" +
         "        \"enabled\": ${quic.enabled},\n" +
         "        \"udp_gso\": ${quic.udp_gso},\n" +
+        "        \"prefer_ipv6\": ${quic.prefer_ipv6},\n" +
         "        \"tx_udp_payload_size\": ${quic.tx_udp_payload_size},\n" +
         "        \"debug_disable_tcp\": ${quic.debug_disable_tcp}\n" +
         "    },\n" +
@@ -336,6 +342,7 @@ namespace TrojanPlusApp.Models
         "    \"tun\" : {\n" +
         "        \"tun_name\" : \"tun0\",\n" +
         "        \"net_ip\" : \"${tun.net_ip}\",\n" +
+        "${tun.ipv6_settings}" +
         "        \"net_mask\" : \"255.255.255.0\",\n" +
         "        \"mtu\" : ${tun.mtu},\n" +
         "        \"tun_fd\" : ${tun.tun_fd}\n" +
@@ -411,6 +418,7 @@ namespace TrojanPlusApp.Models
 
             config = config.Replace("${quic.enabled}", EnableQuic ? "true" : "false");
             config = config.Replace("${quic.udp_gso}", EnableQuic && EnableQuicGso ? "true" : "false");
+            config = config.Replace("${quic.prefer_ipv6}", EnableQuic && QuicPreferIPv6 ? "true" : "false");
             config = config.Replace("${quic.tx_udp_payload_size}", (QuicTxUdpPayloadSize == 0 || IsQuicTxUdpPayloadValid() ? QuicTxUdpPayloadSize : 0).ToString(System.Globalization.CultureInfo.InvariantCulture));
             config = config.Replace("${quic.debug_disable_tcp}", EnableOnlyQuicForDebug ? "true" : "false");
 
@@ -451,6 +459,10 @@ namespace TrojanPlusApp.Models
             }
 
             config = config.Replace("${tun.net_ip}", TunNetIP);
+            string ipv6Settings = EnableTunIPv6
+                ? FormattableString.Invariant($"        \"net_ipv6\" : \"{TunNetIPv6}\",\n        \"net_ipv6_prefix\" : {TunIPv6Prefix},\n")
+                : string.Empty;
+            config = config.Replace("${tun.ipv6_settings}", ipv6Settings);
             config = config.Replace("${tun.mtu}", TunMtu.ToString());
 
             config = config.Replace("${dns.udp_socket_buf}", "8192");
