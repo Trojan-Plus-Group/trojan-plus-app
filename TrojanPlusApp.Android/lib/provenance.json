@@ -1,12 +1,12 @@
 {
-  "core_sha": "839c5092d1df8cc47159a3ad7e153c4ee0522724",
+  "core_sha": "b6de3e666cd15f9872fc35a10409242691e1089f",
   "core_branch": "quic-dual-stack",
   "ndk": "27.2.12479018",
   "android_api": 31,
   "ssl_keylog": "OFF",
-  "build": "detached core worktree with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, dual-stack QUIC ON, SSL key logging OFF",
+  "build": "detached core worktree with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, QUIC ON with global unicast IPv6 source check, SSL key logging OFF",
   "libs": {
-    "arm64-v8a": "1eaedfcdc63c1266a593e6c01fe5af7955c9f431a2b6316561ccea40c26005d1",
-    "x86_64": "8960dd24b39e156dfa4e81047cb5a8bad7458d6af19037b93e2609ef498b46b2"
+    "arm64-v8a": "13fc4b58b5837660d90aaa62bb9fbd16b85ab556ce1340b818ab5e04f111e776",
+    "x86_64": "49fccdaf008280e4d21b20a61ce093357341b7120c2e4affbb09f80f31739e93"
   }
 }
