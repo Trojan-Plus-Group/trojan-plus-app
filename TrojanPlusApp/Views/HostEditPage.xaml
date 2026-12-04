@@ -150,6 +150,15 @@
 				</Grid>
 				<Label Text="{x:Static resources:TextResource.New_EnableFastOpenDetail}" FontSize="Small" />
 
+				<!-- IPv6 TUN -->
+				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+				<Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto">
+					<Label Text="{x:Static resources:TextResource.New_EnableTunIPv6}" VerticalOptions="Center" FontSize="Medium" />
+					<Switch IsToggled="{Binding Item.EnableTunIPv6}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center"
+						SemanticProperties.Description="{x:Static resources:TextResource.New_EnableTunIPv6}" />
+				</Grid>
+				<Label Text="{x:Static resources:TextResource.New_EnableTunIPv6Detail}" FontSize="Small" />
+
 				<!-- Quic Support -->
 				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
 				<Grid Margin="0,10,0,0">
@@ -175,6 +184,13 @@
 					<Switch IsToggled="{Binding Item.EnableQuicGso}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center" />
 				</Grid>
 				<Label Text="{x:Static resources:TextResource.New_EnableQuicGsoDetail}" FontSize="Small" IsVisible="{Binding Item.EnableQuic}" />
+
+				<Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto" IsVisible="{Binding Item.EnableQuic}">
+					<Label Text="{x:Static resources:TextResource.New_QuicPreferIPv6}" VerticalOptions="Center" FontSize="Medium" />
+					<Switch IsToggled="{Binding Item.QuicPreferIPv6}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center"
+						SemanticProperties.Description="{x:Static resources:TextResource.New_QuicPreferIPv6}" />
+				</Grid>
+				<Label Text="{x:Static resources:TextResource.New_QuicPreferIPv6Detail}" FontSize="Small" IsVisible="{Binding Item.EnableQuic}" />
 
 				<Grid Margin="0,10,0,0" IsVisible="{Binding Item.EnableQuic}">
 					<Grid.ColumnDefinitions>

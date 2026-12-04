@@ -72,6 +72,51 @@ foreach (bool gso in new[] { false, true })
 }
 Console.WriteLine("PASS: GSO defaults, legacy/imported JSON, duplicate and config combinations.");
 
+var tunIPv6Property = typeof(HostModel).GetProperty("EnableTunIPv6");
+var preferIPv6Property = typeof(HostModel).GetProperty("QuicPreferIPv6");
+foreach (var property in new[] { tunIPv6Property, preferIPv6Property })
+{
+    Check(property?.PropertyType == typeof(bool), "Host must persist both IPv6 switches");
+    Check(property!.GetValue(new HostModel()) is true, $"New host must default {property.Name} to true");
+    Check(property.GetValue(oldHost) is true, $"Legacy JSON must default {property.Name} to true");
+}
+
+foreach (bool tunIPv6 in new[] { false, true })
+foreach (bool preferIPv6 in new[] { false, true })
+foreach (bool quic in new[] { false, true })
+{
+    var host = Host("ipv6");
+    host.EnableQuic = quic;
+    tunIPv6Property!.SetValue(host, tunIPv6);
+    preferIPv6Property!.SetValue(host, preferIPv6);
+    var imported = Newtonsoft.Json.JsonConvert.DeserializeObject<HostModel>(Newtonsoft.Json.JsonConvert.SerializeObject(host))!;
+    foreach (var copy in new[] { imported, host.Duplicate("copy") })
+    {
+        Check((bool)tunIPv6Property.GetValue(copy)! == tunIPv6 && (bool)preferIPv6Property.GetValue(copy)! == preferIPv6,
+            "Host JSON and duplicate must retain both IPv6 switches");
+    }
+
+    string template = imported.PrepareConfig(viewModel);
+    Check(TrojanPlusApp.Droid.VpnRunConfig.HasTunIPv6(template) == tunIPv6, "Android must detect IPv6 from the TUN config");
+    var config = Newtonsoft.Json.Linq.JObject.Parse(TrojanPlusApp.Droid.VpnRunConfig.Resolve(template, 42));
+    var tun = (Newtonsoft.Json.Linq.JObject)config["tun"]!;
+    Check(tunIPv6
+        ? (string?)tun["net_ipv6"] == "fd00:233:233::2" && (int?)tun["net_ipv6_prefix"] == 64
+        : !tun.ContainsKey("net_ipv6") && !tun.ContainsKey("net_ipv6_prefix"), "TUN IPv6 address and prefix must match switch");
+    Check((bool)config["quic"]!["prefer_ipv6"]! == (quic && preferIPv6), "QUIC IPv6 preference must require QUIC and prefer IPv6");
+}
+Console.WriteLine("PASS: IPv6 defaults, legacy and round-trip JSON, duplicate and all eight config combinations.");
+
+foreach (var route in Enum.GetValues<HostModel.RouteType>())
+{
+    var expected = route is HostModel.RouteType.Route_all or HostModel.RouteType.Route_bypass_cn_mainland
+        ? new[] { ("::", 0) }
+        : new[] { ("2000::", 3), ("fd00:233:233::2", 128) };
+    Check(TrojanPlusApp.Droid.VpnRunConfig.GetTunIPv6Routes(route, true).SequenceEqual(expected), $"Wrong IPv6 routes for {route}");
+    Check(!TrojanPlusApp.Droid.VpnRunConfig.GetTunIPv6Routes(route, false).Any(), $"Disabled IPv6 must add no routes for {route}");
+}
+Console.WriteLine("PASS: IPv6 routes for every Android route mode, with IPv6 on and off.");
+
 var txProperty = typeof(HostModel).GetProperty("QuicTxUdpPayloadSize");
 Check(txProperty != null && txProperty.PropertyType == typeof(int), "Host must persist QuicTxUdpPayloadSize");
 Check((int)txProperty!.GetValue(new HostModel())! == 0, "New host must default tx payload to 0");

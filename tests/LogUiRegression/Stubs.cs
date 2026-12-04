@@ -83,6 +83,8 @@ namespace TrojanPlusApp.Models
         public int DebugLogSizeMB { get; set; } = 1;
         public bool DebugLogClearOnConnect { get; set; } = true;
         public bool EnablePipeline { get; set; }
+        public bool EnableQuic { get; set; }
+        public bool IsQuicTxUdpPayloadValid() => true;
         public bool SSLVerify { get; set; }
         public List<string> LoadBalance { get; set; } = new();
         public HostModel Duplicate(string? name) => new() { HostName = name ?? HostName, EnableDebugLog = EnableDebugLog, DebugLogSizeMB = DebugLogSizeMB, DebugLogClearOnConnect = DebugLogClearOnConnect, LoadBalance = new(LoadBalance) };
@@ -136,6 +138,7 @@ namespace TrojanPlusApp.Resx
         public const string Common_AlertTitle = nameof(Common_AlertTitle), Hosts_PleaseAddHost = nameof(Hosts_PleaseAddHost),
             Hosts_LoadBalanceNodeError = nameof(Hosts_LoadBalanceNodeError);
         public const string New_AddHostTitle = nameof(New_AddHostTitle), New_EditHostTitle = nameof(New_EditHostTitle),
+            New_QuicTxUdpPayloadInvalid = nameof(New_QuicTxUdpPayloadInvalid),
             New_DebugLogPrivacyTitle = nameof(New_DebugLogPrivacyTitle), New_DebugLogPrivacyWarning = nameof(New_DebugLogPrivacyWarning),
             New_ShareDebugLog = nameof(New_ShareDebugLog), New_CopyDebugLog = nameof(New_CopyDebugLog),
             Common_Cancel = nameof(Common_Cancel), Common_ErrorTitle = nameof(Common_ErrorTitle), Common_OK = nameof(Common_OK),
