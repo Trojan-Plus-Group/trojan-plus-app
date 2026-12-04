@@ -1,10 +1,10 @@
 {
-  "core_sha": "b6de3e666cd15f9872fc35a10409242691e1089f",
-  "core_branch": "quic-dual-stack",
+  "core_sha": "7316a84d37cfff8aafac1fce04e93d683cd4aac3",
+  "core_branch": "master",
   "ndk": "27.2.12479018",
   "android_api": 31,
   "ssl_keylog": "OFF",
-  "build": "detached core worktree with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, QUIC ON with global unicast IPv6 source check, SSL key logging OFF",
+  "build": "detached core worktree with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, QUIC ON with global unicast IPv6 source check, SSL key logging OFF; built from b6de3e6, whose source tree is identical to master 7316a84 (PR #68 merged)",
   "libs": {
     "arm64-v8a": "13fc4b58b5837660d90aaa62bb9fbd16b85ab556ce1340b818ab5e04f111e776",
     "x86_64": "49fccdaf008280e4d21b20a61ce093357341b7120c2e4affbb09f80f31739e93"
