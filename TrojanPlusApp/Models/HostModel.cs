@@ -51,6 +51,7 @@ namespace TrojanPlusApp.Models
         public string HostName { get; set; } = string.Empty;
         public string HostAddress { get; set; } = string.Empty;
         public ushort HostPort { get; set; } = 443;
+        public bool PreferIPv6 { get; set; } = false;
         public string Password { get; set; } = string.Empty;
         public bool SSLVerify { get; set; } = true;
         public RouteType Route { get; set; } = RouteType.Route_all;
@@ -73,7 +74,6 @@ namespace TrojanPlusApp.Models
         }
 
         public bool EnableQuicGso { get; set; } = true;
-        public bool QuicPreferIPv6 { get; set; } = true;
 
         // 0 = core default (Chrome, 1250); otherwise 1200..1452.
         public int QuicTxUdpPayloadSize { get; set; } = 0;
@@ -291,6 +291,7 @@ namespace TrojanPlusApp.Models
         "    \"local_port\": 2062,\n" +
         "    \"remote_addr\": \"${remote_addr}\",\n" +
         "    \"remote_port\": ${remote_port},\n" +
+        "    \"prefer_ipv6\": ${prefer_ipv6},\n" +
         "    \"udp_timeout\" : ${udp_timeout}, \n" +
         "    \"udp_socket_buf\": ${udp_socket_buf},\n" +
         "    \"udp_recv_buf\": ${udp_recv_buf},\n" +
@@ -326,7 +327,6 @@ namespace TrojanPlusApp.Models
         "    \"quic\": {\n" +
         "        \"enabled\": ${quic.enabled},\n" +
         "        \"udp_gso\": ${quic.udp_gso},\n" +
-        "        \"prefer_ipv6\": ${quic.prefer_ipv6},\n" +
         "        \"tx_udp_payload_size\": ${quic.tx_udp_payload_size},\n" +
         "        \"debug_disable_tcp\": ${quic.debug_disable_tcp}\n" +
         "    },\n" +
@@ -388,6 +388,7 @@ namespace TrojanPlusApp.Models
             config = config.Replace("${run_type}", "client_tun");
             config = config.Replace("${remote_addr}", HostAddress);
             config = config.Replace("${remote_port}", HostPort.ToString());
+            config = config.Replace("${prefer_ipv6}", PreferIPv6.ToLowerString());
             config = config.Replace("${password}", Password);
 
             config = config.Replace("${udp_timeout}", "10");
@@ -407,7 +408,6 @@ namespace TrojanPlusApp.Models
 
             config = config.Replace("${quic.enabled}", EnableQuic ? "true" : "false");
             config = config.Replace("${quic.udp_gso}", EnableQuic && EnableQuicGso ? "true" : "false");
-            config = config.Replace("${quic.prefer_ipv6}", EnableQuic && QuicPreferIPv6 ? "true" : "false");
             config = config.Replace("${quic.tx_udp_payload_size}", (QuicTxUdpPayloadSize == 0 || IsQuicTxUdpPayloadValid() ? QuicTxUdpPayloadSize : 0).ToString(System.Globalization.CultureInfo.InvariantCulture));
             config = config.Replace("${quic.debug_disable_tcp}", EnableOnlyQuicForDebug ? "true" : "false");
 

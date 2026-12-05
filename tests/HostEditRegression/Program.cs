@@ -102,13 +102,17 @@ foreach (bool gso in new[] { false, true })
 Console.WriteLine("PASS: GSO defaults, legacy/imported JSON, duplicate and config combinations.");
 
 var tunIPv6Property = typeof(HostModel).GetProperty("EnableTunIPv6");
-var preferIPv6Property = typeof(HostModel).GetProperty("QuicPreferIPv6");
-foreach (var property in new[] { tunIPv6Property, preferIPv6Property })
-{
-    Check(property?.PropertyType == typeof(bool), "Host must persist both IPv6 switches");
-    Check(property!.GetValue(new HostModel()) is true, $"New host must default {property.Name} to true");
-    Check(property.GetValue(oldHost) is true, $"Legacy JSON must default {property.Name} to true");
-}
+Check(tunIPv6Property?.PropertyType == typeof(bool), "Host must persist EnableTunIPv6");
+Check(tunIPv6Property!.GetValue(new HostModel()) is true, "New host must enable TUN IPv6 by default");
+Check(tunIPv6Property.GetValue(oldHost) is true, "Legacy JSON must enable TUN IPv6 by default");
+
+var preferIPv6Property = typeof(HostModel).GetProperty("PreferIPv6");
+Check(preferIPv6Property?.PropertyType == typeof(bool), "Host must persist PreferIPv6");
+Check(preferIPv6Property!.GetValue(new HostModel()) is false, "New host must not prefer IPv6 by default");
+Check(preferIPv6Property.GetValue(oldHost) is false, "Missing PreferIPv6 must default to false");
+var oldQuicHost = Newtonsoft.Json.JsonConvert.DeserializeObject<HostModel>("{\"QuicPreferIPv6\":true}")!;
+Check(preferIPv6Property.GetValue(oldQuicHost) is false, "Old QUIC IPv6 preference must not migrate");
+Check(!Newtonsoft.Json.Linq.JObject.FromObject(oldQuicHost).ContainsKey("QuicPreferIPv6"), "Old QUIC IPv6 preference must not be saved");
 
 foreach (bool tunIPv6 in new[] { false, true })
 foreach (bool preferIPv6 in new[] { false, true })
@@ -132,7 +136,9 @@ foreach (bool quic in new[] { false, true })
     Check(tunIPv6
         ? (string?)tun["net_ipv6"] == "fd00:233:233::2" && (int?)tun["net_ipv6_prefix"] == 64
         : !tun.ContainsKey("net_ipv6") && !tun.ContainsKey("net_ipv6_prefix"), "TUN IPv6 address and prefix must match switch");
-    Check((bool)config["quic"]!["prefer_ipv6"]! == (quic && preferIPv6), "QUIC IPv6 preference must require QUIC and prefer IPv6");
+    Check(config["prefer_ipv6"]?.Type == Newtonsoft.Json.Linq.JTokenType.Boolean &&
+        (bool)config["prefer_ipv6"]! == preferIPv6, "Top-level IPv6 preference must match switch regardless of QUIC");
+    Check(!((Newtonsoft.Json.Linq.JObject)config["quic"]!).ContainsKey("prefer_ipv6"), "QUIC config must not contain prefer_ipv6");
 }
 Console.WriteLine("PASS: IPv6 defaults, legacy and round-trip JSON, duplicate and all eight config combinations.");
 

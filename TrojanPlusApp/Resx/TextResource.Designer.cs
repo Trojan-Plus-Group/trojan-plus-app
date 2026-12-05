@@ -509,20 +509,20 @@ namespace TrojanPlusApp.Resx {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Prefer IPv6 for QUIC.
+        ///   Looks up a localized string similar to Prefer IPv6 to reach the server.
         /// </summary>
-        public static string New_QuicPreferIPv6 {
+        public static string New_PreferIPv6 {
             get {
-                return ResourceManager.GetString("New_QuicPreferIPv6", resourceCulture);
+                return ResourceManager.GetString("New_PreferIPv6", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string describing QUIC IPv6 preference.
+        ///   Looks up a localized string describing the server IPv6 preference.
         /// </summary>
-        public static string New_QuicPreferIPv6Detail {
+        public static string New_PreferIPv6Detail {
             get {
-                return ResourceManager.GetString("New_QuicPreferIPv6Detail", resourceCulture);
+                return ResourceManager.GetString("New_PreferIPv6Detail", resourceCulture);
             }
         }
 

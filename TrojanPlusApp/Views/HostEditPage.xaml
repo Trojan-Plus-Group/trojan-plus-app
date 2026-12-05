@@ -38,6 +38,13 @@
 					</Entry.Behaviors>
 				</Entry>
 
+				<Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto">
+					<Label Text="{x:Static resources:TextResource.New_PreferIPv6}" VerticalOptions="Center" FontSize="Medium" />
+					<Switch IsToggled="{Binding Item.PreferIPv6}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center"
+						SemanticProperties.Description="{x:Static resources:TextResource.New_PreferIPv6}" />
+				</Grid>
+				<Label Text="{x:Static resources:TextResource.New_PreferIPv6Detail}" FontSize="Small" />
+
 				<Label Text="{x:Static resources:TextResource.New_HostPasswordTitle}" FontSize="Medium" />
 				<Entry IsPassword="True" Text="{Binding Item.Password}" Placeholder="{x:Static resources:TextResource.New_HostPasswordHolder}" FontSize="Small" >
 					<Entry.Behaviors>
@@ -184,13 +191,6 @@
 					<Switch IsToggled="{Binding Item.EnableQuicGso}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center" />
 				</Grid>
 				<Label Text="{x:Static resources:TextResource.New_EnableQuicGsoDetail}" FontSize="Small" IsVisible="{Binding Item.EnableQuic}" />
-
-				<Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto" IsVisible="{Binding Item.EnableQuic}">
-					<Label Text="{x:Static resources:TextResource.New_QuicPreferIPv6}" VerticalOptions="Center" FontSize="Medium" />
-					<Switch IsToggled="{Binding Item.QuicPreferIPv6}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center"
-						SemanticProperties.Description="{x:Static resources:TextResource.New_QuicPreferIPv6}" />
-				</Grid>
-				<Label Text="{x:Static resources:TextResource.New_QuicPreferIPv6Detail}" FontSize="Small" IsVisible="{Binding Item.EnableQuic}" />
 
 				<Grid Margin="0,10,0,0" IsVisible="{Binding Item.EnableQuic}">
 					<Grid.ColumnDefinitions>
