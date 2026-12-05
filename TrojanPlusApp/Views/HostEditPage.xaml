@@ -38,13 +38,6 @@
 					</Entry.Behaviors>
 				</Entry>
 
-				<Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto">
-					<Label Text="{x:Static resources:TextResource.New_PreferIPv6}" VerticalOptions="Center" FontSize="Medium" />
-					<Switch IsToggled="{Binding Item.PreferIPv6}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center"
-						SemanticProperties.Description="{x:Static resources:TextResource.New_PreferIPv6}" />
-				</Grid>
-				<Label Text="{x:Static resources:TextResource.New_PreferIPv6Detail}" FontSize="Small" />
-
 				<Label Text="{x:Static resources:TextResource.New_HostPasswordTitle}" FontSize="Medium" />
 				<Entry IsPassword="True" Text="{Binding Item.Password}" Placeholder="{x:Static resources:TextResource.New_HostPasswordHolder}" FontSize="Small" >
 					<Entry.Behaviors>
@@ -165,6 +158,15 @@
 						SemanticProperties.Description="{x:Static resources:TextResource.New_EnableTunIPv6}" />
 				</Grid>
 				<Label Text="{x:Static resources:TextResource.New_EnableTunIPv6Detail}" FontSize="Small" />
+
+				<!-- Prefer IPv6 -->
+				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+				<Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto">
+					<Label Text="{x:Static resources:TextResource.New_PreferIPv6}" VerticalOptions="Center" FontSize="Medium" />
+					<Switch IsToggled="{Binding Item.PreferIPv6}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center"
+						SemanticProperties.Description="{x:Static resources:TextResource.New_PreferIPv6}" />
+				</Grid>
+				<Label Text="{x:Static resources:TextResource.New_PreferIPv6Detail}" FontSize="Small" />
 
 				<!-- Quic Support -->
 				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
