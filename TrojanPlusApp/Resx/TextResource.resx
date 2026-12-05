@@ -434,11 +434,11 @@ CAUTION: because privacy information controlling is much more strict in Android 
   <data name="New_EnableTunIPv6Detail" xml:space="preserve">
     <value>Also route IPv6 traffic through the VPN. When off, IPv6 is blocked while the VPN is on, and apps use IPv4 through the proxy.</value>
   </data>
-  <data name="New_QuicPreferIPv6" xml:space="preserve">
-    <value>Prefer IPv6 for QUIC</value>
+  <data name="New_PreferIPv6" xml:space="preserve">
+    <value>Prefer IPv6 to reach the server</value>
   </data>
-  <data name="New_QuicPreferIPv6Detail" xml:space="preserve">
-    <value>Connect QUIC to the server over IPv6 when this device has a working IPv6 route and the server has an IPv6 address; otherwise IPv4. After 3 IPv6 failures it switches to IPv4 until the next connect. Only affects the QUIC connection to the server, not which traffic is proxied.</value>
+  <data name="New_PreferIPv6Detail" xml:space="preserve">
+    <value>Connect to the server over IPv6 first (QUIC and TLS) when this device has a public IPv6 address and the server has an IPv6 address; a failed IPv6 attempt falls back to IPv4. Off by default: many servers have an optimized IPv4 route but a plain IPv6 route, so IPv6 can be slower. Before turning it on, compare latency and loss, e.g. in Termux run `ping6 -c 20 &lt;server IPv6&gt;` and `ping -c 20 &lt;server IPv4&gt;`, and enable it only if IPv6 is clearly better or IPv4 keeps stalling on your network.</value>
   </data>
   <data name="New_EnableQuicGso" xml:space="preserve">
     <value>Enable QUIC GSO</value>
