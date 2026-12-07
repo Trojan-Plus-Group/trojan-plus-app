@@ -1,10 +1,10 @@
 {
-  "core_sha": "7e6b68f94084b08b1ebcac8041c7a72497902590",
-  "core_branch": "fix/sticky-v4-expiry",
+  "core_sha": "a80ae9e355cc7999bd577633ac887ca3d58f2c65",
+  "core_branch": "master",
   "ndk": "27.2.12479018",
   "android_api": 31,
   "ssl_keylog": "OFF",
-  "build": "detached core worktree with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, QUIC ON, SSL key logging OFF; sticky IPv4 fallback expiry (core PR #70)",
+  "build": "detached core worktree with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, QUIC ON, SSL key logging OFF; sticky IPv4 fallback expiry (core PR #70 merged)",
   "libs": {
     "arm64-v8a": "ce73600810ec4a0666215b0640216396ace8640b53d09a5491e16135404da83c",
     "x86_64": "6856da8a34c4d3eacf7c1e97a658d634d8a02a37ed10ffba48680543d5f3981b"
