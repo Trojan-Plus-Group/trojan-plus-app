@@ -1,12 +1,12 @@
 {
-  "core_sha": "a80ae9e355cc7999bd577633ac887ca3d58f2c65",
-  "core_branch": "master",
+  "core_sha": "7a7ff024aeb4d2028549ab0885703f3ca1e0a65c",
+  "core_branch": "fix/tun-recv-lifetime",
   "ndk": "27.2.12479018",
   "android_api": 31,
   "ssl_keylog": "OFF",
-  "build": "detached core worktree with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, QUIC ON, SSL key logging OFF; sticky IPv4 fallback expiry (core PR #70 merged)",
+  "build": "detached core worktree with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, QUIC ON, SSL key logging OFF; TUN receive write-completion lifetime fix (core PR #71)",
   "libs": {
-    "arm64-v8a": "ce73600810ec4a0666215b0640216396ace8640b53d09a5491e16135404da83c",
-    "x86_64": "6856da8a34c4d3eacf7c1e97a658d634d8a02a37ed10ffba48680543d5f3981b"
+    "arm64-v8a": "0b8d5b7a2a338f48ec0c8ad987d2171f7b35cc5f4793128f62ad6b51ad4dfcab",
+    "x86_64": "facdcb5f96f3169cf596d7218b417b5ead6cb4b42b5d3fc6a645327ee99b7b48"
   }
 }
