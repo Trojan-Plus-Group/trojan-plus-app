@@ -391,7 +391,8 @@ namespace TrojanPlusApp.Models
             config = config.Replace("${prefer_ipv6}", PreferIPv6.ToLowerString());
             config = config.Replace("${password}", Password);
 
-            config = config.Replace("${udp_timeout}", "10");
+            // Apps keep QUIC flows idle longer than 10 s; a shorter timeout tears them down and breaks them.
+            config = config.Replace("${udp_timeout}", "60");
             config = config.Replace("${udp_socket_buf}", "16384");
             config = config.Replace("${udp_recv_buf}", "4096");
 
