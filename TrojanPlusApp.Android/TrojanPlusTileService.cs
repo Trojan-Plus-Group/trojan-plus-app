@@ -55,6 +55,8 @@ namespace TrojanPlusApp.Droid
         private TrojanPlusStarter starter;
         private bool running;
         private bool listening;
+        private bool statusKnown;
+        private bool togglePending;
 
         /// <summary>
         /// Asks the system to rebind the tile and call OnStartListening so it re-reads the VPN state.
@@ -78,6 +80,8 @@ namespace TrojanPlusApp.Droid
             base.OnStartListening();
 
             listening = true;
+            statusKnown = false;
+            togglePending = false;
             if (starter == null)
             {
                 starter = new TrojanPlusStarter(this, this);
@@ -134,7 +138,14 @@ namespace TrojanPlusApp.Droid
         public void OnVpnIsRunning(bool running)
         {
             this.running = running;
+            statusKnown = true;
             UpdateTile();
+
+            if (togglePending)
+            {
+                togglePending = false;
+                Toggle();
+            }
         }
 
         public string GetConfigPath()
@@ -152,6 +163,16 @@ namespace TrojanPlusApp.Droid
 
         private void Toggle()
         {
+            // The marker-file guess can be stale (a killed VPN process leaves it behind) and a tap can land
+            // before the status reply arrives, which would send STOP to a VPN that is not running. Act only on
+            // the real state: park the tap and let OnVpnIsRunning run it once the VPN process has answered.
+            if (!statusKnown)
+            {
+                togglePending = true;
+                starter.OnJobServiceStart(); // no-op while bound; rebinds if the bind was dropped meanwhile
+                return;
+            }
+
             if (running)
             {
                 starter.StopVPNService();
