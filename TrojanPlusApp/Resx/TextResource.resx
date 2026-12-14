@@ -487,8 +487,17 @@
   <data name="Settings_WifiEnterManually" xml:space="preserve">
     <value>Enter Wi-Fi name manually</value>
   </data>
-  <data name="Settings_WifiLocationNotNeeded" xml:space="preserve">
-    <value>Permission not needed</value>
+  <data name="Settings_WifiUseLocation" xml:space="preserve">
+    <value>Use location to read the Wi-Fi name</value>
+  </data>
+  <data name="Settings_WifiUseLocationDetail" xml:space="preserve">
+    <value>Needed for the Wi-Fi list above. Android only gives the Wi-Fi name to apps with location permission set to "Allow all the time" and with system location on. Not needed for "Pause on any Wi-Fi".</value>
+  </data>
+  <data name="Settings_WifiEnableSystemLocation" xml:space="preserve">
+    <value>To read Wi-Fi names, turn on system location in Android settings.</value>
+  </data>
+  <data name="Settings_WifiLocationRevoke" xml:space="preserve">
+    <value>To stop sharing location, turn off location permission for Trojan Plus in system settings.</value>
   </data>
   <data name="Settings_WifiPreciseLocationMissing" xml:space="preserve">
     <value>Precise location permission missing</value>

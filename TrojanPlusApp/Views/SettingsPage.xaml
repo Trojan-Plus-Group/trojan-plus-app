@@ -76,6 +76,12 @@
 										 HorizontalOptions="EndAndExpand" WidthRequest="44" VerticalOptions="Center" Clicked="OnAddWifiClicked"
 										 SemanticProperties.Description="{x:Static resources:TextResource.Settings_AutoStopWifiAdd}" />
 						</StackLayout>
+						<Grid ColumnDefinitions="*,Auto">
+							<Label Text="{x:Static resources:TextResource.Settings_WifiUseLocation}" VerticalOptions="Center" FontSize="Medium" />
+							<Switch x:Name="WifiUseLocation" Grid.Column="1" VerticalOptions="Center" Toggled="OnWifiUseLocationToggled"
+									SemanticProperties.Description="{x:Static resources:TextResource.Settings_WifiUseLocation}" />
+						</Grid>
+						<Label Text="{x:Static resources:TextResource.Settings_WifiUseLocationDetail}" FontSize="Small" />
 						<StackLayout x:Name="WifiNetworks" Orientation="Vertical">
 							<d:BindableLayout.ItemsSource>
 								<x:Array Type="{x:Type x:String}">
@@ -96,8 +102,6 @@
 						</StackLayout>
 						<Label Text="{x:Static resources:TextResource.Settings_AutoStopWifiDetail}" FontSize="Small" />
 						<Label x:Name="WifiLocationStatus" FontSize="Small" />
-						<Button x:Name="WifiPermissions" Text="{x:Static resources:TextResource.Settings_WifiPermissions}"
-								HorizontalOptions="Start" Clicked="OnWifiPermissionsClicked" IsVisible="False" />
 					</StackLayout>
 
 					<!-- Note about auto-function -->

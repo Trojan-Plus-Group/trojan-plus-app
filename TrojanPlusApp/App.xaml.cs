@@ -37,6 +37,10 @@ namespace TrojanPlusApp
 
             Task<string?> GetConnectedWifiAsync() => Task.FromResult<string?>(null);
             bool IsLocationEnabled() => false;
+            void ShowSystemLocationSettings()
+            {
+            }
+
             Task<bool> RequestBackgroundLocationAsync() => Task.FromResult(false);
             void SettingsChanged(SettingsModel settings);
         }

@@ -1137,9 +1137,27 @@ namespace TrojanPlusApp.Resx {
             }
         }
 
-        public static string Settings_WifiLocationNotNeeded {
+        public static string Settings_WifiUseLocation {
             get {
-                return ResourceManager.GetString("Settings_WifiLocationNotNeeded", resourceCulture);
+                return ResourceManager.GetString("Settings_WifiUseLocation", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiUseLocationDetail {
+            get {
+                return ResourceManager.GetString("Settings_WifiUseLocationDetail", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiEnableSystemLocation {
+            get {
+                return ResourceManager.GetString("Settings_WifiEnableSystemLocation", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiLocationRevoke {
+            get {
+                return ResourceManager.GetString("Settings_WifiLocationRevoke", resourceCulture);
             }
         }
 
