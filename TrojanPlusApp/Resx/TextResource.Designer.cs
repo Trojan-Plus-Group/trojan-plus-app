@@ -1102,5 +1102,107 @@ namespace TrojanPlusApp.Resx {
                 return ResourceManager.GetString("Tile_Disconnected", resourceCulture);
             }
         }
+        public static string Settings_AutoPauseAnyWifi {
+            get {
+                return ResourceManager.GetString("Settings_AutoPauseAnyWifi", resourceCulture);
+            }
+        }
+
+        public static string Settings_AutoPauseAnyWifiDetail {
+            get {
+                return ResourceManager.GetString("Settings_AutoPauseAnyWifiDetail", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiPermissions {
+            get {
+                return ResourceManager.GetString("Settings_WifiPermissions", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiBackgroundLocation {
+            get {
+                return ResourceManager.GetString("Settings_WifiBackgroundLocation", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiUseCurrent {
+            get {
+                return ResourceManager.GetString("Settings_WifiUseCurrent", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiEnterManually {
+            get {
+                return ResourceManager.GetString("Settings_WifiEnterManually", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiLocationNotNeeded {
+            get {
+                return ResourceManager.GetString("Settings_WifiLocationNotNeeded", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiPreciseLocationMissing {
+            get {
+                return ResourceManager.GetString("Settings_WifiPreciseLocationMissing", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiBackgroundLocationMissing {
+            get {
+                return ResourceManager.GetString("Settings_WifiBackgroundLocationMissing", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiLocationGranted {
+            get {
+                return ResourceManager.GetString("Settings_WifiLocationGranted", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiLocationStatus {
+            get {
+                return ResourceManager.GetString("Settings_WifiLocationStatus", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiLocationOn {
+            get {
+                return ResourceManager.GetString("Settings_WifiLocationOn", resourceCulture);
+            }
+        }
+
+        public static string Settings_WifiLocationOff {
+            get {
+                return ResourceManager.GetString("Settings_WifiLocationOff", resourceCulture);
+            }
+        }
+
+        public static string Notification_AutoSwitchOn {
+            get {
+                return ResourceManager.GetString("Notification_AutoSwitchOn", resourceCulture);
+            }
+        }
+
+        public static string Notification_AutoPaused {
+            get {
+                return ResourceManager.GetString("Notification_AutoPaused", resourceCulture);
+            }
+        }
+
+        public static string Notification_AutoWifi {
+            get {
+                return ResourceManager.GetString("Notification_AutoWifi", resourceCulture);
+            }
+        }
+
+        public static string Notification_AutoSsidUnknown {
+            get {
+                return ResourceManager.GetString("Notification_AutoSsidUnknown", resourceCulture);
+            }
+        }
+
     }
 }

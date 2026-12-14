@@ -21,8 +21,8 @@
 
 namespace TrojanPlusApp
 {
-    using System.Collections.Generic;
     using System.IO;
+    using System.Threading.Tasks;
     using Microsoft.Maui.Controls;
     using TrojanPlusApp.Models;
     using TrojanPlusApp.Views;
@@ -35,7 +35,9 @@ namespace TrojanPlusApp
             void Switch(SettingsModel settings);
             string GetTrojanPlusLibVersion();
 
-            List<string> GetWifiSSIDs();
+            Task<string?> GetConnectedWifiAsync() => Task.FromResult<string?>(null);
+            bool IsLocationEnabled() => false;
+            Task<bool> RequestBackgroundLocationAsync() => Task.FromResult(false);
             void SettingsChanged(SettingsModel settings);
         }
 

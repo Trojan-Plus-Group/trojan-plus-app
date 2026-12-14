@@ -328,13 +328,13 @@
     <value>自动功能说明</value>
   </data>
   <data name="Settings_AutoFunctionNoteDetail" xml:space="preserve">
-    <value>根据我们测试，为了省电，目前的 Android 系统（Android 9/10）都会限制后台任务的自动运行，所以这两个自动功能不会在条件满足时立刻运行，而是有一个不确定的延迟。</value>
+    <value>自动切换以一个带通知的前台服务运行，避免被系统在后台停止。</value>
   </data>
   <data name="Settings_AutoStartCellur" xml:space="preserve">
     <value>移动网络自动开启</value>
   </data>
   <data name="Settings_AutoStartCellurDetail" xml:space="preserve">
-    <value>在移动网络的时候自动开启VPN。自动开启使用的配置是上一次手动开启的配置。</value>
+    <value>切换到移动数据时，使用上次准备的配置启动 VPN。</value>
   </data>
   <data name="Settings_AutoStopWifi" xml:space="preserve">
     <value>Wifi下自动关闭</value>
@@ -346,8 +346,7 @@
     <value>你想要删除这个自动停止VPN的Wifi么？</value>
   </data>
   <data name="Settings_AutoStopWifiDetail" xml:space="preserve">
-    <value>当添加的Wifi SSID 被连接的时候，会自动地关闭VPN。这个选项用于那些已经在Wifi环境中，可以不用代理的情况，比如透明代理。Trojan Plus App 在后台时才会工作。
-Android 10+ 注意， 由于用户隐私更加严格，无法得到 SSID， 所以只有添加一个任意的SSID，Wifi环境中就会自动关闭VPN。</value>
+    <value>连接到列表中的 Wi‑Fi 时暂停 VPN，离开后自动恢复。Android 只允许拥有「始终允许」定位权限且系统定位已开启的应用读取 Wi‑Fi 名称；不想开启定位时，请改用「任意 Wi‑Fi 都暂停」。</value>
   </data>
   <data name="Settings_EnableAndroidNotification" xml:space="preserve">
     <value>显示通知</value>
@@ -456,5 +455,56 @@ Android 10+ 注意， 由于用户隐私更加严格，无法得到 SSID， 所�
   </data>
   <data name="Tile_Disconnected" xml:space="preserve">
     <value>未连接</value>
+  </data>
+  <data name="Settings_AutoPauseAnyWifi" xml:space="preserve">
+    <value>任意 Wi‑Fi 都暂停</value>
+  </data>
+  <data name="Settings_AutoPauseAnyWifiDetail" xml:space="preserve">
+    <value>连接任意 Wi‑Fi 时都暂停 VPN，切回移动数据时自动恢复。不需要定位权限。</value>
+  </data>
+  <data name="Settings_WifiPermissions" xml:space="preserve">
+    <value>Wi‑Fi 定位权限</value>
+  </data>
+  <data name="Settings_WifiBackgroundLocation" xml:space="preserve">
+    <value>要在后台读取 Wi‑Fi 名称，请将定位权限设为「始终允许」。「任意 Wi‑Fi 都暂停」不需要定位。</value>
+  </data>
+  <data name="Settings_WifiUseCurrent" xml:space="preserve">
+    <value>添加当前连接的网络「{0}」？</value>
+  </data>
+  <data name="Settings_WifiEnterManually" xml:space="preserve">
+    <value>手动输入 Wi‑Fi 名称</value>
+  </data>
+  <data name="Settings_WifiLocationNotNeeded" xml:space="preserve">
+    <value>无需权限</value>
+  </data>
+  <data name="Settings_WifiPreciseLocationMissing" xml:space="preserve">
+    <value>缺少精确定位权限</value>
+  </data>
+  <data name="Settings_WifiBackgroundLocationMissing" xml:space="preserve">
+    <value>缺少后台定位权限</value>
+  </data>
+  <data name="Settings_WifiLocationGranted" xml:space="preserve">
+    <value>已授予定位权限</value>
+  </data>
+  <data name="Settings_WifiLocationStatus" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Settings_WifiLocationOn" xml:space="preserve">
+    <value>系统定位已开启</value>
+  </data>
+  <data name="Settings_WifiLocationOff" xml:space="preserve">
+    <value>系统定位已关闭</value>
+  </data>
+  <data name="Notification_AutoSwitchOn" xml:space="preserve">
+    <value>自动切换已开启</value>
+  </data>
+  <data name="Notification_AutoPaused" xml:space="preserve">
+    <value>已在 {0} 暂停</value>
+  </data>
+  <data name="Notification_AutoWifi" xml:space="preserve">
+    <value>Wi‑Fi</value>
+  </data>
+  <data name="Notification_AutoSsidUnknown" xml:space="preserve">
+    <value>无法读取 Wi‑Fi 名称，请检查定位权限和系统定位设置。</value>
   </data>
 </root>
