@@ -16,20 +16,16 @@ namespace TrojanPlusApp.Droid
         public static bool IsLocationEnabled(Context context)
         {
             var location = (LocationManager)context.GetSystemService(Context.LocationService);
-            return OperatingSystem.IsAndroidVersionAtLeast(28)
-                ? location.IsLocationEnabled
-                : location.IsProviderEnabled(LocationManager.GpsProvider) || location.IsProviderEnabled(LocationManager.NetworkProvider);
+            return location.IsLocationEnabled;
         }
 
         public static string Read(Context context, NetworkCapabilities capabilities, bool background = false)
         {
             // Android may cache capabilities after a permission/location change. Never use a cached name
             // once its prerequisites are missing.
-            if (OperatingSystem.IsAndroidVersionAtLeast(27)
-                && (context.CheckSelfPermission(Android.Manifest.Permission.AccessFineLocation) != Permission.Granted
-                    || !IsLocationEnabled(context)
-                    || (background && OperatingSystem.IsAndroidVersionAtLeast(29)
-                        && context.CheckSelfPermission(Android.Manifest.Permission.AccessBackgroundLocation) != Permission.Granted)))
+            if (context.CheckSelfPermission(Android.Manifest.Permission.AccessFineLocation) != Permission.Granted
+                || !IsLocationEnabled(context)
+                || (background && context.CheckSelfPermission(Android.Manifest.Permission.AccessBackgroundLocation) != Permission.Granted))
             {
                 return null;
             }
@@ -42,7 +38,7 @@ namespace TrojanPlusApp.Droid
             else
             {
                 var wifi = (WifiManager)context.ApplicationContext.GetSystemService(Context.WifiService);
-#pragma warning disable CA1422 // TransportInfo does not supply the Wi-Fi SSID on API 24–30.
+#pragma warning disable CA1422 // TransportInfo does not supply the Wi-Fi SSID on API 29–30.
                 ssid = wifi?.ConnectionInfo?.SSID;
 #pragma warning restore CA1422
             }
