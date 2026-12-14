@@ -22,7 +22,6 @@
 namespace TrojanPlusApp.iOS
 {
     using System;
-    using System.Collections.Generic;
     using Foundation;
     using TrojanPlusApp.Models;
     using UIKit;
@@ -68,20 +67,6 @@ namespace TrojanPlusApp.iOS
             public string GetTrojanPlusLibVersion()
             {
                 return NativeInterop.GetTrojanVersion();
-            }
-
-            public List<string> GetWifiSSIDs()
-            {
-                // iOS restricts WiFi SSID access
-                // Requires location permission and specific entitlements
-                // For now, return empty list
-                var ssids = new List<string>();
-
-                // TODO: Implement WiFi SSID retrieval if needed
-                // Requires: Hotspot Configuration entitlement
-                // and NEHotspotHelper API
-
-                return ssids;
             }
 
             public void SettingsChanged(SettingsModel settings)

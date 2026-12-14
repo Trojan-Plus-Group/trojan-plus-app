@@ -341,13 +341,13 @@
     <value>Auto Function Note</value>
   </data>
   <data name="Settings_AutoFunctionNoteDetail" xml:space="preserve">
-    <value>As we test, in order to saving battery, latest Android's system (Android 9/10) will limit backgroud tasks auto-start by themself so that these 2 auto function do not response as soon as condition fullfilled, they all have a uncertain delay time.</value>
+    <value>Auto switching runs as a small foreground service with its own notification so Android does not stop it in the background.</value>
   </data>
   <data name="Settings_AutoStartCellur" xml:space="preserve">
     <value>Auto Start in Cellur Network</value>
   </data>
   <data name="Settings_AutoStartCellurDetail" xml:space="preserve">
-    <value>Auto start VPN service in cellur network by former starting host config.</value>
+    <value>Start the VPN on mobile data using the last prepared configuration.</value>
   </data>
   <data name="Settings_AutoStopWifi" xml:space="preserve">
     <value>Auto Stop in Wifi Network</value>
@@ -359,8 +359,7 @@
     <value>Do you want to delete this wifi SSID which can auto stop VPN?</value>
   </data>
   <data name="Settings_AutoStopWifiDetail" xml:space="preserve">
-    <value>Auto stop VPN service when added Wifi SSID connected. This option was used for those Wifi enviroment have been configured for transparent proxy. It just work when Trojan Plus is Background.
-CAUTION: because privacy information controlling is much more strict in Android 10+, we cannot get SSID, if you add any wifi SSID, VPN will auto close in any Wifi.</value>
+    <value>Pause the VPN while connected to one of these Wi-Fi networks and resume it when you leave. Android only reveals the Wi-Fi name to apps with location permission set to "Allow all the time" and with system location turned on. Without them, use "Pause on any Wi-Fi" instead.</value>
   </data>
   <data name="Settings_EnableAndroidNotification" xml:space="preserve">
     <value>Show Notification</value>
@@ -469,5 +468,56 @@ CAUTION: because privacy information controlling is much more strict in Android 
   </data>
   <data name="Tile_Disconnected" xml:space="preserve">
     <value>Disconnected</value>
+  </data>
+  <data name="Settings_AutoPauseAnyWifi" xml:space="preserve">
+    <value>Pause on any Wi-Fi</value>
+  </data>
+  <data name="Settings_AutoPauseAnyWifiDetail" xml:space="preserve">
+    <value>Pause the VPN on every Wi-Fi network and resume it on mobile data. Needs no location permission.</value>
+  </data>
+  <data name="Settings_WifiPermissions" xml:space="preserve">
+    <value>Wi-Fi location permissions</value>
+  </data>
+  <data name="Settings_WifiBackgroundLocation" xml:space="preserve">
+    <value>To read Wi-Fi names in the background, choose "Allow all the time" for location. Pause on any Wi-Fi does not need location.</value>
+  </data>
+  <data name="Settings_WifiUseCurrent" xml:space="preserve">
+    <value>Add the currently connected network “{0}”?</value>
+  </data>
+  <data name="Settings_WifiEnterManually" xml:space="preserve">
+    <value>Enter Wi-Fi name manually</value>
+  </data>
+  <data name="Settings_WifiLocationNotNeeded" xml:space="preserve">
+    <value>Permission not needed</value>
+  </data>
+  <data name="Settings_WifiPreciseLocationMissing" xml:space="preserve">
+    <value>Precise location permission missing</value>
+  </data>
+  <data name="Settings_WifiBackgroundLocationMissing" xml:space="preserve">
+    <value>Background location permission missing</value>
+  </data>
+  <data name="Settings_WifiLocationGranted" xml:space="preserve">
+    <value>Location permission granted</value>
+  </data>
+  <data name="Settings_WifiLocationStatus" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Settings_WifiLocationOn" xml:space="preserve">
+    <value>System location on</value>
+  </data>
+  <data name="Settings_WifiLocationOff" xml:space="preserve">
+    <value>System location off</value>
+  </data>
+  <data name="Notification_AutoSwitchOn" xml:space="preserve">
+    <value>Auto switch on</value>
+  </data>
+  <data name="Notification_AutoPaused" xml:space="preserve">
+    <value>Paused on {0}</value>
+  </data>
+  <data name="Notification_AutoWifi" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="Notification_AutoSsidUnknown" xml:space="preserve">
+    <value>Wi-Fi name unavailable. Check location permission and system location.</value>
   </data>
 </root>

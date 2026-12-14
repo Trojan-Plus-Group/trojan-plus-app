@@ -21,23 +21,20 @@
 
 namespace TrojanPlusApp.Droid
 {
-    using System.Collections.Generic;
     using System.IO;
-    using System.Linq;
+    using System.Threading.Tasks;
     using Android.App;
     using Android.App.Job;
     using Android.Content;
     using Android.Content.PM;
-    using Android.Net.Wifi;
     using Android.OS;
     using Android.Runtime;
     using Android.Util;
-    using AndroidX.Core.App;
     using AndroidX.Core.View;
-    using Java.Lang;
-    using Microsoft.Maui.Controls;
+    using Microsoft.Maui.Storage;
     using Newtonsoft.Json;
     using TrojanPlusApp.Models;
+    using TrojanPlusApp.Services;
 
     [Activity(
         Name = "com.trojan_plus.android.TrojanPlusMainActivity",
@@ -80,24 +77,23 @@ namespace TrojanPlusApp.Droid
                 return TrojanPlusVPNService.GetTrojanPlusLibVersion();
             }
 
-            public List<string> GetWifiSSIDs()
+            public Task<string> GetConnectedWifiAsync()
             {
-                // it can return empty list in Android 10+
-                var mgr = activity.GetSystemService(WifiService) as WifiManager;
-#pragma warning disable CA1422 // No equivalent lists saved SSIDs; retain existing Wi-Fi selection behavior.
-                return mgr.ConfiguredNetworks.Select(s => s.Ssid.Replace("\"", string.Empty)).ToList();
-#pragma warning restore CA1422
+                return WifiNetworkName.ReadConnectedAsync(activity);
             }
+
+            public bool IsLocationEnabled() => WifiNetworkName.IsLocationEnabled(activity);
+
+            public Task<bool> RequestBackgroundLocationAsync() => activity.RequestBackgroundLocationAsync();
 
             public void SettingsChanged(SettingsModel settings)
             {
-                activity.settings = settings;
+                if (activity.resumed)
+                {
+                    activity.UpdateAutoSwitch(settings);
+                }
             }
         }
-
-        public const int AutoJobServiceBackoffCriteria = 30 * 1000;
-        public const int AutoJobServiceMinimumLatency = 5 * 1000;
-        public const int AutoJobServiceMaxLatency = 60 * 1000;
 
         public static readonly string PrepareConfigPath = Path.Combine(
                 System.Environment.GetFolderPath(System.Environment.SpecialFolder.Personal),
@@ -106,25 +102,10 @@ namespace TrojanPlusApp.Droid
         public static readonly string RunningConfigSuffix = "_running";
         public static readonly string RunningConfigPath = PrepareConfigPath + RunningConfigSuffix;
 
-        public static readonly string AutoChannelID = "TrojanPlusAutoStartStopChannel";
-        public static readonly int AutoNotificationId = 1001;
-
-        public static void ShowAutoNotification(Context context, string title)
-        {
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, TrojanPlusMainActivity.AutoChannelID)
-                .SetContentTitle(title)
-                .SetContentIntent(TrojanPlusVPNService.CreatePendingIntent())
-                .SetSmallIcon(Resource.Drawable.notification_small_icon)
-                .SetPriority((int)NotificationPriority.Low)
-                .SetAutoCancel(true);
-
-            NotificationManagerCompat notificationManager = NotificationManagerCompat.From(context);
-            notificationManager.Notify(TrojanPlusMainActivity.AutoNotificationId, builder.Build());
-        }
-
-        private static readonly string TAG = typeof(TrojanPlusMainActivity).Name;
+        private const int BackgroundLocationRequest = 1003;
         private TrojanPlusStarter starter;
-        private SettingsModel settings = null;
+        private TaskCompletionSource<bool> backgroundLocationRequest;
+        private bool resumed;
 
         public override void OnRequestPermissionsResult(
             int requestCode,
@@ -134,11 +115,30 @@ namespace TrojanPlusApp.Droid
             Microsoft.Maui.ApplicationModel.Platform.OnRequestPermissionsResult(requestCode, permissions, grantResults);
 
             base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+            if (requestCode == BackgroundLocationRequest)
+            {
+                var request = backgroundLocationRequest;
+                backgroundLocationRequest = null;
+                request?.TrySetResult(grantResults.Length > 0 && grantResults[0] == Permission.Granted);
+            }
+        }
+
+        internal static SettingsModel LoadSettings()
+        {
+            return JsonConvert.DeserializeObject<SettingsModel>(Preferences.Get(DataStore.SettingsKey, string.Empty))
+                ?? new SettingsModel();
         }
 
         protected override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
+
+            const string migration = "CancelledLegacyAutoJob";
+            if (!Preferences.Get(migration, false))
+            {
+                ((JobScheduler)GetSystemService(JobSchedulerService)).Cancel(1001);
+                Preferences.Set(migration, true);
+            }
 
             // make status bar dark not black
             if (!System.OperatingSystem.IsAndroidVersionAtLeast(35))
@@ -177,76 +177,64 @@ namespace TrojanPlusApp.Droid
 
         protected override void OnResume()
         {
-            StopJobs();
-            starter.OnResume();
             base.OnResume();
+            resumed = true;
+            TrojanPlusStarter.VpnChanged += starter.UpdateRunningStatus;
+            starter.Bind();
+            UpdateAutoSwitch(LoadSettings());
+        }
+
+        protected override void OnPause()
+        {
+            resumed = false;
+            TrojanPlusStarter.VpnChanged -= starter.UpdateRunningStatus;
+            base.OnPause();
         }
 
         protected override void OnStop()
         {
-            starter.OnStop();
-            RefreshJobs();
+            starter.Unbind();
             base.OnStop();
         }
 
-        private void StopJobs()
+        private Task<bool> RequestBackgroundLocationAsync()
         {
-            var jobServ = (JobScheduler)GetSystemService(JobSchedulerService);
-            jobServ.Cancel(TrojanPlusAutoJobService.JobId);
-
-            Log.Debug(TAG, "StopJobs");
-        }
-
-        private void CreateAutoJobNotificationChannel()
-        {
-            // Create the NotificationChannel, but only on API 26+ because
-            // the NotificationChannel class is new and not in the support library
-            if (System.OperatingSystem.IsAndroidVersionAtLeast(26))
+            if (!System.OperatingSystem.IsAndroidVersionAtLeast(29))
             {
-                var name = Resx.TextResource.Notification_AutoChannelName;
-                var desc = Resx.TextResource.Notification_AutoChannelDescription;
-
-                NotificationChannel channel = new NotificationChannel(AutoChannelID, name, NotificationImportance.Low);
-                channel.Description = desc;
-                channel.SetShowBadge(false);
-
-                // Register the channel with the system; you can't change the importance
-                // or other notification behaviors after this
-                NotificationManager notificationManager = GetSystemService(NotificationService) as NotificationManager;
-                notificationManager.CreateNotificationChannel(channel);
+                return Task.FromResult(true);
             }
+
+            if (backgroundLocationRequest == null)
+            {
+                backgroundLocationRequest = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                RequestPermissions(new[] { Android.Manifest.Permission.AccessBackgroundLocation }, BackgroundLocationRequest);
+            }
+
+            return backgroundLocationRequest.Task;
         }
 
-        private void RefreshJobs()
+        private void UpdateAutoSwitch(SettingsModel settings)
         {
-            StopJobs();
-
-            if (settings != null && settings.EnableAndroidNotification)
+            var intent = new Intent(this, typeof(TrojanPlusAutoSwitchService));
+            if (!AutoSwitchDecision.IsEnabled(settings))
             {
-                CreateAutoJobNotificationChannel();
-
-                var jobServ = (JobScheduler)GetSystemService(JobSchedulerService);
-
-                if (settings.AutoStopWifi.Count > 0 || settings.AutoStartCellur)
+                StopService(intent);
+            }
+            else if (System.OperatingSystem.IsAndroidVersionAtLeast(26))
+            {
+                try
                 {
-                    JobInfo.Builder jobBuilder = new JobInfo.Builder(
-                        TrojanPlusAutoJobService.JobId,
-                        new ComponentName(this, Class.FromType(typeof(TrojanPlusAutoJobService)).Name));
-
-                    jobBuilder.SetRequiredNetworkType(NetworkType.Any);
-                    jobBuilder.SetBackoffCriteria(AutoJobServiceBackoffCriteria, BackoffPolicy.Linear);
-                    jobBuilder.SetMinimumLatency(AutoJobServiceMinimumLatency);
-                    jobBuilder.SetOverrideDeadline(AutoJobServiceMaxLatency);
-                    jobBuilder.SetPersisted(true);
-
-                    PersistableBundle bundle = new PersistableBundle();
-                    bundle.PutString("settings", JsonConvert.SerializeObject(settings));
-
-                    jobBuilder.SetExtras(bundle);
-                    var succ = jobServ.Schedule(jobBuilder.Build());
-
-                    Log.Debug(TAG, "RefreshJobs  TrojanPlusAutoJobService " + succ);
+                    StartForegroundService(intent);
                 }
+                catch (System.Exception ex) when (System.OperatingSystem.IsAndroidVersionAtLeast(31)
+                    && ex is ForegroundServiceStartNotAllowedException)
+                {
+                    Log.Warn(nameof(TrojanPlusMainActivity), "Auto-switch foreground start denied; retry on next resume");
+                }
+            }
+            else
+            {
+                StartService(intent);
             }
         }
     }
