@@ -76,7 +76,7 @@
 										 HorizontalOptions="EndAndExpand" WidthRequest="44" VerticalOptions="Center" Clicked="OnAddWifiClicked"
 										 SemanticProperties.Description="{x:Static resources:TextResource.Settings_AutoStopWifiAdd}" />
 						</StackLayout>
-						<StackLayout Orientation="Vertical" BindableLayout.ItemsSource="{Binding Settings.AutoStopWifi}">
+						<StackLayout x:Name="WifiNetworks" Orientation="Vertical">
 							<d:BindableLayout.ItemsSource>
 								<x:Array Type="{x:Type x:String}">
 									<x:String >Wifi SSID 1</x:String>
