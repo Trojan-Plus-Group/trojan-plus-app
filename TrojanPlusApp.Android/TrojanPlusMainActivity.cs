@@ -29,6 +29,7 @@ namespace TrojanPlusApp.Droid
     using Android.Content.PM;
     using Android.OS;
     using Android.Runtime;
+    using Android.Util;
     using AndroidX.Core.View;
     using Microsoft.Maui.Storage;
     using Newtonsoft.Json;
@@ -87,7 +88,7 @@ namespace TrojanPlusApp.Droid
 
             public void SettingsChanged(SettingsModel settings)
             {
-                if (activity.resumed)
+                if (activity.visible)
                 {
                     activity.UpdateAutoSwitch(settings);
                 }
@@ -104,7 +105,7 @@ namespace TrojanPlusApp.Droid
         private const int BackgroundLocationRequest = 1003;
         private TrojanPlusStarter starter;
         private TaskCompletionSource<bool> backgroundLocationRequest;
-        private bool resumed;
+        private bool visible;
 
         public override void OnRequestPermissionsResult(
             int requestCode,
@@ -174,10 +175,15 @@ namespace TrojanPlusApp.Droid
             base.OnActivityResult(requestCode, resultCode, data);
         }
 
+        protected override void OnStart()
+        {
+            base.OnStart();
+            visible = true;
+        }
+
         protected override void OnResume()
         {
             base.OnResume();
-            resumed = true;
             TrojanPlusStarter.VpnChanged += starter.UpdateRunningStatus;
             starter.Bind();
             UpdateAutoSwitch(LoadSettings());
@@ -185,13 +191,13 @@ namespace TrojanPlusApp.Droid
 
         protected override void OnPause()
         {
-            resumed = false;
             TrojanPlusStarter.VpnChanged -= starter.UpdateRunningStatus;
             base.OnPause();
         }
 
         protected override void OnStop()
         {
+            visible = false;
             starter.Unbind();
             base.OnStop();
         }
@@ -214,7 +220,9 @@ namespace TrojanPlusApp.Droid
 
         private void UpdateAutoSwitch(SettingsModel settings)
         {
-            if (AutoSwitchDecision.IsEnabled(settings))
+            var enabled = AutoSwitchDecision.IsEnabled(settings);
+            Log.Debug(nameof(TrojanPlusMainActivity), $"Applying saved auto-switch settings: enabled={enabled}");
+            if (enabled)
             {
                 TrojanPlusAutoSwitchService.StartFrom(this);
             }

@@ -359,7 +359,7 @@
     <value>Do you want to delete this wifi SSID which can auto stop VPN?</value>
   </data>
   <data name="Settings_AutoStopWifiDetail" xml:space="preserve">
-    <value>Pause the VPN while connected to one of these Wi-Fi networks and resume it when you leave. Android only reveals the Wi-Fi name to apps with location permission set to "Allow all the time" and with system location turned on. Without them, use "Pause on any Wi-Fi" instead.</value>
+    <value>Pause the VPN while connected to one of these Wi-Fi networks and resume it when you leave. On Android 8.1 and later, Android only reveals the Wi-Fi name to apps with location permission ("Allow all the time" on Android 10 and later) and with system location turned on. Without them, use "Pause on any Wi-Fi" instead.</value>
   </data>
   <data name="Settings_EnableAndroidNotification" xml:space="preserve">
     <value>Show Notification</value>

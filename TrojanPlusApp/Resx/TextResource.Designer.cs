@@ -1058,8 +1058,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Auto stop VPN service when added Wifi SSID connected. This option was used for those Wifi enviroment have been configured for transparent proxy. It just work when Trojan Plus is Background.
-        ///CAUTION: because privacy information controlling is much more strict in Android 10+, we cannot get SSID, if you add any wifi SSID, VPN will auto close in any Wifi..
+        ///   Looks up localized Wi-Fi pause and location requirements.
         /// </summary>
         public static string Settings_AutoStopWifiDetail {
             get {
