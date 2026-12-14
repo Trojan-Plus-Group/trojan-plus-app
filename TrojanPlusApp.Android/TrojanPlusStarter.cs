@@ -109,6 +109,12 @@ namespace TrojanPlusApp.Droid
                 serviceConnection.Messenger.Send(msg);
                 communicator.SetStartBtnEnabled(false);
             }
+            catch (DeadObjectException)
+            {
+                Log.Warn(TAG, "StopVPNService: service process is dead; rebinding");
+                needSendStopMsg = true;
+                RebindAfterDeadService();
+            }
             catch (RemoteException ex)
             {
                 Crashes.TrackError(ex);
@@ -181,7 +187,22 @@ namespace TrojanPlusApp.Droid
 
                 context.UnbindService(serviceConnection);
                 serviceIsBound = false;
+
+                // An explicit unbind does not call OnServiceDisconnected, and ":vpn_remote" kills itself after a
+                // stop. Keeping the old Messenger would make the next bind send into a dead process; clearing it
+                // makes every pending start/stop wait for OnServiceConnected with a fresh binder.
+                serviceConnection.Messenger = null;
             }
+        }
+
+        // The process behind the Messenger died while we still held it (e.g. killed between our last unbind and
+        // now, or the bind raced the kill). Keep the request: remember it, drop the dead binder and bind once
+        // more; OnServiceConnected then delivers the request through the new process.
+        private void RebindAfterDeadService()
+        {
+            UnbindVpnService();
+            serviceConnection.Messenger = null;
+            BindVpnService();
         }
 
         private void RefreshRunningStatus()
@@ -231,6 +252,12 @@ namespace TrojanPlusApp.Droid
                     serviceConnection.Messenger.Send(msg);
                     communicator.SetStartBtnEnabled(false);
                 }
+                catch (DeadObjectException)
+                {
+                    Log.Warn(TAG, "SendStartMessage: service process is dead; rebinding");
+                    needSendStartMsg = true;
+                    RebindAfterDeadService();
+                }
                 catch (RemoteException ex)
                 {
                     Crashes.TrackError(ex);
@@ -251,6 +278,12 @@ namespace TrojanPlusApp.Droid
                     msg.ReplyTo = messengerHandler;
 
                     serviceConnection.Messenger.Send(msg);
+                }
+                catch (DeadObjectException)
+                {
+                    // OnServiceConnected asks for the status again on the new connection.
+                    Log.Warn(TAG, "SendAskStatusMessage: service process is dead; rebinding");
+                    RebindAfterDeadService();
                 }
                 catch (RemoteException ex)
                 {
@@ -281,7 +314,7 @@ namespace TrojanPlusApp.Droid
         private class VPNServiceConnection : Java.Lang.Object, IServiceConnection
         {
             private readonly TrojanPlusStarter starter;
-            public Messenger Messenger { get; private set; }
+            public Messenger Messenger { get; set; }
 
             public VPNServiceConnection(TrojanPlusStarter starter)
             {
