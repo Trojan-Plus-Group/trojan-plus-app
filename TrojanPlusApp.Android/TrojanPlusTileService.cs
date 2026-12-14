@@ -207,11 +207,7 @@ namespace TrojanPlusApp.Droid
             }
 
             tile.State = running ? TileState.Active : TileState.Inactive;
-            if (OperatingSystem.IsAndroidVersionAtLeast(29))
-            {
-                tile.SubtitleFormatted = new Java.Lang.String(running ? Resx.TextResource.Tile_Connected : Resx.TextResource.Tile_Disconnected);
-            }
-
+            tile.SubtitleFormatted = new Java.Lang.String(running ? Resx.TextResource.Tile_Connected : Resx.TextResource.Tile_Disconnected);
             tile.UpdateTile();
         }
     }

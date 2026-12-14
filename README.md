@@ -20,6 +20,8 @@ In the other hand, [Trojan Plus](https://github.com/Trojan-Plus-Group/trojan-plu
 
 ## Android
 
+Requires Android 10 (API 29) or later.
+
 You can [download](https://github.com/Trojan-Plus-Group/trojan-plus-app/releases) APK file to help us to improve this app. If you has any issue, please let us know by this project's [issue reporting page](https://github.com/Trojan-Plus-Group/trojan-plus-app/issues).
 
 Here's a known "issue", becuase users can select route rules in this app same as other Shadowsocks' client so that all network data of whole device's app have to be transferred to this app from native system.
