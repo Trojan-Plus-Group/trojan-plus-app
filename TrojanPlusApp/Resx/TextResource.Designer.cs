@@ -1084,5 +1084,23 @@ namespace TrojanPlusApp.Resx {
                 return ResourceManager.GetString("Settings_EnableAndroidNotificationDetail", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connected.
+        /// </summary>
+        public static string Tile_Connected {
+            get {
+                return ResourceManager.GetString("Tile_Connected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disconnected.
+        /// </summary>
+        public static string Tile_Disconnected {
+            get {
+                return ResourceManager.GetString("Tile_Disconnected", resourceCulture);
+            }
+        }
     }
 }
