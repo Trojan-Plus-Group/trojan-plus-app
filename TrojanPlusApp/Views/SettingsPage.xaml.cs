@@ -126,6 +126,8 @@ namespace TrojanPlusApp.Views
             WifiUseLocation.IsEnabled = false;
             try
             {
+                // MAUI queues writes to IsToggled until the current Toggled event returns.
+                await Task.Yield();
                 await UpdateWifiLocationStatusAsync();
                 if (addingWifi || e.Value == WifiUseLocation.IsToggled)
                 {
