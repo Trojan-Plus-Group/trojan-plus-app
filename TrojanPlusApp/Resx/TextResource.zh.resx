@@ -346,7 +346,7 @@
     <value>你想要删除这个自动停止VPN的Wifi么？</value>
   </data>
   <data name="Settings_AutoStopWifiDetail" xml:space="preserve">
-    <value>连接到列表中的 Wi‑Fi 时暂停 VPN，离开后自动恢复。Android 只允许拥有「始终允许」定位权限且系统定位已开启的应用读取 Wi‑Fi 名称；不想开启定位时，请改用「任意 Wi‑Fi 都暂停」。</value>
+    <value>连接到列表中的 Wi‑Fi 时暂停 VPN，离开后自动恢复。Android 8.1 及以上，只有获得定位权限（Android 10 及以上需选「始终允许」）且开启系统定位的应用才能读取 Wi‑Fi 名称；不想开启定位时，请改用「任意 Wi‑Fi 都暂停」。</value>
   </data>
   <data name="Settings_EnableAndroidNotification" xml:space="preserve">
     <value>显示通知</value>

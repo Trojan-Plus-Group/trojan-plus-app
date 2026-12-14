@@ -46,7 +46,8 @@ namespace TrojanPlusApp.Views
 
         public async void OnAutoStartToggled(object sender, ToggledEventArgs e)
         {
-            if (BindingContext == viewModel && Window != null)
+            // A nested FlyoutPage detail can receive input before MAUI propagates Window.
+            if (viewModel != null && BindingContext == viewModel)
             {
                 viewModel.Settings.AutoStartCellur = e.Value;
                 await viewModel.DataStore.StoreToFile();
@@ -55,7 +56,7 @@ namespace TrojanPlusApp.Views
 
         public async void OnAnyWifiToggled(object sender, ToggledEventArgs e)
         {
-            if (BindingContext == viewModel && Window != null)
+            if (viewModel != null && BindingContext == viewModel)
             {
                 viewModel.Settings.AutoPauseAnyWifi = e.Value;
                 await viewModel.DataStore.StoreToFile();
