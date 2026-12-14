@@ -29,7 +29,6 @@ namespace TrojanPlusApp.Droid
     using Android.Content.PM;
     using Android.OS;
     using Android.Runtime;
-    using Android.Util;
     using AndroidX.Core.View;
     using Microsoft.Maui.Storage;
     using Newtonsoft.Json;
@@ -215,26 +214,13 @@ namespace TrojanPlusApp.Droid
 
         private void UpdateAutoSwitch(SettingsModel settings)
         {
-            var intent = new Intent(this, typeof(TrojanPlusAutoSwitchService));
-            if (!AutoSwitchDecision.IsEnabled(settings))
+            if (AutoSwitchDecision.IsEnabled(settings))
             {
-                StopService(intent);
-            }
-            else if (System.OperatingSystem.IsAndroidVersionAtLeast(26))
-            {
-                try
-                {
-                    StartForegroundService(intent);
-                }
-                catch (System.Exception ex) when (System.OperatingSystem.IsAndroidVersionAtLeast(31)
-                    && ex is ForegroundServiceStartNotAllowedException)
-                {
-                    Log.Warn(nameof(TrojanPlusMainActivity), "Auto-switch foreground start denied; retry on next resume");
-                }
+                TrojanPlusAutoSwitchService.StartFrom(this);
             }
             else
             {
-                StartService(intent);
+                StopService(new Intent(this, typeof(TrojanPlusAutoSwitchService)));
             }
         }
     }
