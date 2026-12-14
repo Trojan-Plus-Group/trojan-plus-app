@@ -77,7 +77,7 @@ namespace TrojanPlusApp.Views
             addingWifi = true;
             try
             {
-                if (viewModel.Settings.AutoStopWifi.Count == 0)
+                if (DeviceInfo.Platform == DevicePlatform.Android && viewModel.Settings.AutoStopWifi.Count == 0)
                 {
                     await RequestWifiLocationAsync();
                 }
@@ -166,9 +166,7 @@ namespace TrojanPlusApp.Views
 
         private async Task RequestWifiLocationAsync()
         {
-            if (OperatingSystem.IsAndroidVersionAtLeast(27)
-                && await Permissions.RequestAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted
-                && OperatingSystem.IsAndroidVersionAtLeast(29)
+            if (await Permissions.RequestAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted
                 && await Permissions.CheckStatusAsync<Permissions.LocationAlways>() != PermissionStatus.Granted
                 && await DisplayAlertAsync(
                     TextResource.Settings_WifiPermissions,
@@ -191,16 +189,12 @@ namespace TrojanPlusApp.Views
                 return;
             }
 
-            var permission = TextResource.Settings_WifiLocationNotNeeded;
-            if (OperatingSystem.IsAndroidVersionAtLeast(27))
-            {
-                var foreground = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-                var backgroundMissing = foreground == PermissionStatus.Granted && OperatingSystem.IsAndroidVersionAtLeast(29)
-                    && await Permissions.CheckStatusAsync<Permissions.LocationAlways>() != PermissionStatus.Granted;
-                WifiPermissions.IsVisible = foreground != PermissionStatus.Granted || backgroundMissing;
-                permission = foreground != PermissionStatus.Granted ? TextResource.Settings_WifiPreciseLocationMissing
-                    : backgroundMissing ? TextResource.Settings_WifiBackgroundLocationMissing : TextResource.Settings_WifiLocationGranted;
-            }
+            var foreground = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+            var backgroundMissing = foreground == PermissionStatus.Granted
+                && await Permissions.CheckStatusAsync<Permissions.LocationAlways>() != PermissionStatus.Granted;
+            WifiPermissions.IsVisible = foreground != PermissionStatus.Granted || backgroundMissing;
+            var permission = foreground != PermissionStatus.Granted ? TextResource.Settings_WifiPreciseLocationMissing
+                : backgroundMissing ? TextResource.Settings_WifiBackgroundLocationMissing : TextResource.Settings_WifiLocationGranted;
 
             WifiLocationStatus.Text = string.Format(
                 TextResource.Settings_WifiLocationStatus,

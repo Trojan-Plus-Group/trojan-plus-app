@@ -259,8 +259,7 @@ namespace TrojanPlusApp.Droid
                 Intent serviceToStart = new Intent(context, typeof(TrojanPlusVPNService));
                 try
                 {
-                    if (System.OperatingSystem.IsAndroidVersionAtLeast(26)
-                        && (ForceForeground || settings == null || settings.EnableAndroidNotification))
+                    if (ForceForeground || settings == null || settings.EnableAndroidNotification)
                     {
                         context.StartForegroundService(serviceToStart);
                     }

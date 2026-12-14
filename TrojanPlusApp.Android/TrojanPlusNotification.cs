@@ -49,14 +49,7 @@ namespace TrojanPlusApp.Droid
 
         public void Show()
         {
-            if (System.OperatingSystem.IsAndroidVersionAtLeast(29))
-            {
-                service.StartForeground(NotificationId, builder.Build(), (Android.Content.PM.ForegroundService)0x40000000);
-            }
-            else
-            {
-                service.StartForeground(NotificationId, builder.Build());
-            }
+            service.StartForeground(NotificationId, builder.Build(), (Android.Content.PM.ForegroundService)0x40000000);
         }
 
         public void Destroy()
@@ -69,22 +62,17 @@ namespace TrojanPlusApp.Droid
 
         private void CreateNotificationChannel()
         {
-            // Create the NotificationChannel, but only on API 26+ because
-            // the NotificationChannel class is new and not in the support library
-            if (System.OperatingSystem.IsAndroidVersionAtLeast(26))
-            {
-                var name = Resx.TextResource.Notification_ChannelName;
-                var desc = Resx.TextResource.Notification_ChannelDescription;
+            var name = Resx.TextResource.Notification_ChannelName;
+            var desc = Resx.TextResource.Notification_ChannelDescription;
 
-                NotificationChannel channel = new NotificationChannel(ChannelID, name, NotificationImportance.Low);
-                channel.Description = desc;
-                channel.SetShowBadge(false);
+            NotificationChannel channel = new NotificationChannel(ChannelID, name, NotificationImportance.Low);
+            channel.Description = desc;
+            channel.SetShowBadge(false);
 
-                // Register the channel with the system; you can't change the importance
-                // or other notification behaviors after this
-                NotificationManager notificationManager = service.GetSystemService(Context.NotificationService) as NotificationManager;
-                notificationManager.CreateNotificationChannel(channel);
-            }
+            // Register the channel with the system; you can't change the importance
+            // or other notification behaviors after this
+            NotificationManager notificationManager = service.GetSystemService(Context.NotificationService) as NotificationManager;
+            notificationManager.CreateNotificationChannel(channel);
         }
     }
 }

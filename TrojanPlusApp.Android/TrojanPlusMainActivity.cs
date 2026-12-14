@@ -204,11 +204,6 @@ namespace TrojanPlusApp.Droid
 
         private Task<bool> RequestBackgroundLocationAsync()
         {
-            if (!System.OperatingSystem.IsAndroidVersionAtLeast(29))
-            {
-                return Task.FromResult(true);
-            }
-
             if (backgroundLocationRequest == null)
             {
                 backgroundLocationRequest = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

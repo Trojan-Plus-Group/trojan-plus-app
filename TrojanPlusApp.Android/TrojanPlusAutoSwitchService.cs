@@ -57,15 +57,12 @@ namespace TrojanPlusApp.Droid
             TrojanPlusStarter.ManualOverrideRequested += OnManualOverride;
             TrojanPlusStarter.VpnChanged += OnVpnChanged;
 
-            if (OperatingSystem.IsAndroidVersionAtLeast(26))
+            var channel = new NotificationChannel(ChannelId, TextResource.Notification_AutoChannelName, NotificationImportance.Low)
             {
-                var channel = new NotificationChannel(ChannelId, TextResource.Notification_AutoChannelName, NotificationImportance.Low)
-                {
-                    Description = TextResource.Notification_AutoChannelDescription,
-                };
-                channel.SetShowBadge(false);
-                ((NotificationManager)GetSystemService(NotificationService)).CreateNotificationChannel(channel);
-            }
+                Description = TextResource.Notification_AutoChannelDescription,
+            };
+            channel.SetShowBadge(false);
+            ((NotificationManager)GetSystemService(NotificationService)).CreateNotificationChannel(channel);
 
             notificationTitle = TextResource.Notification_AutoSwitchOn;
             var notification = BuildNotification();
@@ -153,21 +150,14 @@ namespace TrojanPlusApp.Droid
         internal static void StartFrom(Context context)
         {
             var intent = new Intent(context, typeof(TrojanPlusAutoSwitchService));
-            if (OperatingSystem.IsAndroidVersionAtLeast(26))
+            try
             {
-                try
-                {
-                    context.StartForegroundService(intent);
-                }
-                catch (Exception ex) when (OperatingSystem.IsAndroidVersionAtLeast(31)
-                    && ex is ForegroundServiceStartNotAllowedException)
-                {
-                    Log.Warn(Tag, "Auto-switch foreground start denied; retry on next activity resume");
-                }
+                context.StartForegroundService(intent);
             }
-            else
+            catch (Exception ex) when (OperatingSystem.IsAndroidVersionAtLeast(31)
+                && ex is ForegroundServiceStartNotAllowedException)
             {
-                context.StartService(intent);
+                Log.Warn(Tag, "Auto-switch foreground start denied; retry on next activity resume");
             }
         }
 

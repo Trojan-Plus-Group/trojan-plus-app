@@ -1004,7 +1004,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to As we test, in order to saving battery, latest Android&apos;s system (Android 9/10) will limit backgroud tasks auto-start by themself so that these 2 auto function do not response as soon as condition fullfilled, they all have a uncertain delay time..
+        ///   Looks up a localized string similar to Auto switching runs as a small foreground service with its own notification so Android does not stop it in the background.
         /// </summary>
         public static string Settings_AutoFunctionNoteDetail {
             get {
@@ -1134,12 +1134,6 @@ namespace TrojanPlusApp.Resx {
         public static string Settings_WifiEnterManually {
             get {
                 return ResourceManager.GetString("Settings_WifiEnterManually", resourceCulture);
-            }
-        }
-
-        public static string Settings_WifiLocationNotNeeded {
-            get {
-                return ResourceManager.GetString("Settings_WifiLocationNotNeeded", resourceCulture);
             }
         }
 

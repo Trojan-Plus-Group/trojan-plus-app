@@ -38,7 +38,8 @@ dotnet run --project tests/HostEditRegression/HostEditRegression.csproj
 - The core needs a fresh process per VPN session; keep the delayed process kill in `TrojanPlusVPNService`.
 - `TrojanPlusApp.csproj` has `<Nullable>enable</Nullable>`: annotate with `?`, and use `!` only where the value is
   non-null by lifecycle.
-- minSdk is 24: guard newer APIs with `OperatingSystem.IsAndroidVersionAtLeast(n)`.
+- minSdk is 29 (Android 10): native ELF TLS in `libtrojan.so` requires it. Guard newer APIs with
+  `OperatingSystem.IsAndroidVersionAtLeast(n)`.
 - User-visible strings go in both `TextResource.resx` and `TextResource.zh.resx`, plus `TextResource.Designer.cs`.
 - Never log passwords or full configs. Keep SSL verification on by default.
 - Debug logs: per-host Warning/Info/All and 1/5/10/20/50 MB cap (defaults Warning/1 MB).
