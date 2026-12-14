@@ -84,6 +84,8 @@ namespace TrojanPlusApp.Droid
 
             public bool IsLocationEnabled() => WifiNetworkName.IsLocationEnabled(activity);
 
+            public void ShowSystemLocationSettings() => activity.StartActivity(new Intent(Android.Provider.Settings.ActionLocationSourceSettings));
+
             public Task<bool> RequestBackgroundLocationAsync() => activity.RequestBackgroundLocationAsync();
 
             public void SettingsChanged(SettingsModel settings)

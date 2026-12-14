@@ -474,8 +474,17 @@
   <data name="Settings_WifiEnterManually" xml:space="preserve">
     <value>手动输入 Wi‑Fi 名称</value>
   </data>
-  <data name="Settings_WifiLocationNotNeeded" xml:space="preserve">
-    <value>无需权限</value>
+  <data name="Settings_WifiUseLocation" xml:space="preserve">
+    <value>使用定位读取 Wi‑Fi 名称</value>
+  </data>
+  <data name="Settings_WifiUseLocationDetail" xml:space="preserve">
+    <value>上面的 Wi‑Fi 列表需要它。Android 只把 Wi‑Fi 名称提供给定位权限为「始终允许」且已开启系统定位的应用。「任意 Wi‑Fi 都暂停」不需要。</value>
+  </data>
+  <data name="Settings_WifiEnableSystemLocation" xml:space="preserve">
+    <value>要读取 Wi‑Fi 名称，请在 Android 设置中开启系统定位。</value>
+  </data>
+  <data name="Settings_WifiLocationRevoke" xml:space="preserve">
+    <value>要停止使用定位，请在系统设置中关闭 Trojan Plus 的定位权限。</value>
   </data>
   <data name="Settings_WifiPreciseLocationMissing" xml:space="preserve">
     <value>缺少精确定位权限</value>

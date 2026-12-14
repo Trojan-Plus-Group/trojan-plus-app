@@ -37,6 +37,9 @@ namespace TrojanPlusApp.Views
     {
         private readonly SettingsViewModel viewModel;
         private bool addingWifi;
+        private bool changingWifiLocation;
+        private bool refreshingWifiLocation;
+
         public SettingsPage()
         {
             InitializeComponent();
@@ -69,7 +72,7 @@ namespace TrojanPlusApp.Views
 
         public async void OnAddWifiClicked(object sender, EventArgs e)
         {
-            if (addingWifi)
+            if (addingWifi || changingWifiLocation)
             {
                 return;
             }
@@ -77,14 +80,9 @@ namespace TrojanPlusApp.Views
             addingWifi = true;
             try
             {
-                if (viewModel.Settings.AutoStopWifi.Count == 0)
-                {
-                    await RequestWifiLocationAsync();
-                }
-
                 await UpdateWifiLocationStatusAsync();
                 var networks = viewModel.Settings.AutoStopWifi;
-                var ssid = await App.Instance.Starter.GetConnectedWifiAsync();
+                var ssid = WifiUseLocation.IsToggled ? await App.Instance.Starter.GetConnectedWifiAsync() : null;
                 if (ssid != null && !networks.Contains(ssid))
                 {
                     var useCurrent = await DisplayAlertAsync(
@@ -117,9 +115,42 @@ namespace TrojanPlusApp.Views
             }
         }
 
-        public void OnWifiPermissionsClicked(object sender, EventArgs e)
+        public async void OnWifiUseLocationToggled(object sender, ToggledEventArgs e)
         {
-            AppInfo.ShowSettingsUI();
+            if (refreshingWifiLocation || changingWifiLocation)
+            {
+                return;
+            }
+
+            changingWifiLocation = true;
+            WifiUseLocation.IsEnabled = false;
+            try
+            {
+                await UpdateWifiLocationStatusAsync();
+                if (addingWifi || e.Value == WifiUseLocation.IsToggled)
+                {
+                    return;
+                }
+
+                if (e.Value)
+                {
+                    await RequestWifiLocationAsync();
+                }
+                else if (await DisplayAlertAsync(
+                    TextResource.Settings_WifiPermissions,
+                    TextResource.Settings_WifiLocationRevoke,
+                    TextResource.Common_OK,
+                    TextResource.Common_Cancel))
+                {
+                    AppInfo.ShowSettingsUI();
+                }
+            }
+            finally
+            {
+                await UpdateWifiLocationStatusAsync();
+                WifiUseLocation.IsEnabled = true;
+                changingWifiLocation = false;
+            }
         }
 
         public async void OnDeleteWifiClicked(object sender, EventArgs e)
@@ -166,21 +197,31 @@ namespace TrojanPlusApp.Views
 
         private async Task RequestWifiLocationAsync()
         {
-            if (OperatingSystem.IsAndroidVersionAtLeast(27)
-                && await Permissions.RequestAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted
-                && OperatingSystem.IsAndroidVersionAtLeast(29)
-                && await Permissions.CheckStatusAsync<Permissions.LocationAlways>() != PermissionStatus.Granted
-                && await DisplayAlertAsync(
+            // Android rejects combined foreground/background requests.
+            if (await Permissions.RequestAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
+            {
+                return;
+            }
+
+            var starter = App.Instance.Starter;
+            if (await Permissions.CheckStatusAsync<Permissions.LocationAlways>() != PermissionStatus.Granted
+                && (!await DisplayAlertAsync(
                     TextResource.Settings_WifiPermissions,
                     TextResource.Settings_WifiBackgroundLocation,
                     TextResource.Common_OK,
-                    TextResource.Common_Cancel))
+                    TextResource.Common_Cancel)
+                    || !await starter.RequestBackgroundLocationAsync()))
             {
-                // Request precise foreground location first. Android rejects combined foreground/background requests.
-                if (!await App.Instance.Starter.RequestBackgroundLocationAsync() && OperatingSystem.IsAndroidVersionAtLeast(30))
-                {
-                    AppInfo.ShowSettingsUI();
-                }
+                return;
+            }
+
+            if (!starter.IsLocationEnabled() && await DisplayAlertAsync(
+                TextResource.Settings_WifiPermissions,
+                TextResource.Settings_WifiEnableSystemLocation,
+                TextResource.Common_OK,
+                TextResource.Common_Cancel))
+            {
+                starter.ShowSystemLocationSettings();
             }
         }
 
@@ -191,21 +232,26 @@ namespace TrojanPlusApp.Views
                 return;
             }
 
-            var permission = TextResource.Settings_WifiLocationNotNeeded;
-            if (OperatingSystem.IsAndroidVersionAtLeast(27))
-            {
-                var foreground = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-                var backgroundMissing = foreground == PermissionStatus.Granted && OperatingSystem.IsAndroidVersionAtLeast(29)
-                    && await Permissions.CheckStatusAsync<Permissions.LocationAlways>() != PermissionStatus.Granted;
-                WifiPermissions.IsVisible = foreground != PermissionStatus.Granted || backgroundMissing;
-                permission = foreground != PermissionStatus.Granted ? TextResource.Settings_WifiPreciseLocationMissing
-                    : backgroundMissing ? TextResource.Settings_WifiBackgroundLocationMissing : TextResource.Settings_WifiLocationGranted;
-            }
+            var foregroundGranted = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted;
+            var backgroundGranted = foregroundGranted
+                && await Permissions.CheckStatusAsync<Permissions.LocationAlways>() == PermissionStatus.Granted;
+            var locationEnabled = App.Instance.Starter.IsLocationEnabled();
+            var permission = !foregroundGranted ? TextResource.Settings_WifiPreciseLocationMissing
+                : !backgroundGranted ? TextResource.Settings_WifiBackgroundLocationMissing : TextResource.Settings_WifiLocationGranted;
 
             WifiLocationStatus.Text = string.Format(
                 TextResource.Settings_WifiLocationStatus,
                 permission,
-                App.Instance.Starter.IsLocationEnabled() ? TextResource.Settings_WifiLocationOn : TextResource.Settings_WifiLocationOff);
+                locationEnabled ? TextResource.Settings_WifiLocationOn : TextResource.Settings_WifiLocationOff);
+            refreshingWifiLocation = true;
+            try
+            {
+                WifiUseLocation.IsToggled = backgroundGranted && locationEnabled;
+            }
+            finally
+            {
+                refreshingWifiLocation = false;
+            }
         }
 
         private async void OnWindowResumed(object? sender, EventArgs e)
