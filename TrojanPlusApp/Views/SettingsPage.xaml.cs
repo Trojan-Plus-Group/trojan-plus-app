@@ -23,9 +23,11 @@ namespace TrojanPlusApp.Views
 {
     using System;
     using System.ComponentModel;
-    using System.Linq;
+    using System.Threading.Tasks;
+    using Microsoft.Maui.ApplicationModel;
     using Microsoft.Maui.Controls;
-    using Microsoft.Maui.Essentials;
+    using Microsoft.Maui.Devices;
+    using TrojanPlusApp.Resx;
     using TrojanPlusApp.ViewModels;
 
     // Learn more about making custom code visible in the Xamarin.Forms previewer
@@ -33,7 +35,8 @@ namespace TrojanPlusApp.Views
     [DesignTimeVisible(false)]
     public partial class SettingsPage : ContentPage
     {
-        private SettingsViewModel viewModel;
+        private readonly SettingsViewModel viewModel;
+        private bool addingWifi;
         public SettingsPage()
         {
             InitializeComponent();
@@ -41,43 +44,77 @@ namespace TrojanPlusApp.Views
             BindingContext = viewModel = new SettingsViewModel();
         }
 
+        public async void OnAutoStartToggled(object sender, ToggledEventArgs e)
+        {
+            if (BindingContext == viewModel && Window != null)
+            {
+                viewModel.Settings.AutoStartCellur = e.Value;
+                await viewModel.DataStore.StoreToFile();
+            }
+        }
+
+        public async void OnAnyWifiToggled(object sender, ToggledEventArgs e)
+        {
+            if (BindingContext == viewModel && Window != null)
+            {
+                viewModel.Settings.AutoPauseAnyWifi = e.Value;
+                await viewModel.DataStore.StoreToFile();
+            }
+        }
+
         public async void OnAddWifiClicked(object sender, EventArgs e)
         {
-            string ssid;
-            var wifiSSIDs = App.Instance.Starter.GetWifiSSIDs();
-            if (wifiSSIDs != null && wifiSSIDs.Count > 0)
+            if (addingWifi)
             {
-                wifiSSIDs = wifiSSIDs.Where(ss => !viewModel.Settings.AutoStopWifi.Contains(ss)).ToList();
-
-                if (wifiSSIDs.Count == 0)
-                {
-                    return;
-                }
-
-                ssid = await DisplayActionSheetAsync(
-                    Resx.TextResource.Settings_AutoStopWifiAdd,
-                    Resx.TextResource.Common_Cancel,
-                    null,
-                    wifiSSIDs.ToArray());
-
-                if (!string.IsNullOrEmpty(ssid) && wifiSSIDs.Contains(ssid))
-                {
-                    viewModel.Settings.AutoStopWifi.Add(ssid);
-                }
-
                 return;
             }
 
-            ssid = await DisplayPromptAsync(
-                Resx.TextResource.Common_AskTitle,
-                Resx.TextResource.Settings_AutoStopWifiAdd,
-                Resx.TextResource.Common_OK,
-                Resx.TextResource.Common_Cancel);
-
-            if (!string.IsNullOrEmpty(ssid) && !viewModel.Settings.AutoStopWifi.Contains(ssid))
+            addingWifi = true;
+            try
             {
-                viewModel.Settings.AutoStopWifi.Add(ssid);
+                if (viewModel.Settings.AutoStopWifi.Count == 0)
+                {
+                    await RequestWifiLocationAsync();
+                }
+
+                await UpdateWifiLocationStatusAsync();
+                var networks = viewModel.Settings.AutoStopWifi;
+                var ssid = await App.Instance.Starter.GetConnectedWifiAsync();
+                if (ssid != null && !networks.Contains(ssid))
+                {
+                    var useCurrent = await DisplayAlertAsync(
+                        TextResource.Settings_AutoStopWifiAdd,
+                        string.Format(TextResource.Settings_WifiUseCurrent, ssid),
+                        TextResource.Common_Yes,
+                        TextResource.Settings_WifiEnterManually);
+                    if (useCurrent)
+                    {
+                        networks.Add(ssid);
+                        await viewModel.DataStore.StoreToFile();
+                        return;
+                    }
+                }
+
+                ssid = await DisplayPromptAsync(
+                    TextResource.Settings_AutoStopWifiAdd,
+                    TextResource.Settings_WifiEnterManually,
+                    TextResource.Common_OK,
+                    TextResource.Common_Cancel);
+                if (!string.IsNullOrWhiteSpace(ssid) && !networks.Contains(ssid))
+                {
+                    networks.Add(ssid);
+                    await viewModel.DataStore.StoreToFile();
+                }
             }
+            finally
+            {
+                addingWifi = false;
+            }
+        }
+
+        public void OnWifiPermissionsClicked(object sender, EventArgs e)
+        {
+            AppInfo.ShowSettingsUI();
         }
 
         public async void OnDeleteWifiClicked(object sender, EventArgs e)
@@ -95,14 +132,81 @@ namespace TrojanPlusApp.Views
                 if (ssid != null)
                 {
                     viewModel.Settings.AutoStopWifi.Remove(ssid);
+                    await viewModel.DataStore.StoreToFile();
                 }
             }
         }
 
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+            if (Window != null)
+            {
+                Window.Resumed += OnWindowResumed;
+            }
+
+            await UpdateWifiLocationStatusAsync();
+        }
+
         protected override void OnDisappearing()
         {
+            if (Window != null)
+            {
+                Window.Resumed -= OnWindowResumed;
+            }
+
             base.OnDisappearing();
-            viewModel.DataStore.StoreToFile();
+            _ = viewModel.DataStore.StoreToFile();
+        }
+
+        private async Task RequestWifiLocationAsync()
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(27)
+                && await Permissions.RequestAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted
+                && OperatingSystem.IsAndroidVersionAtLeast(29)
+                && await Permissions.CheckStatusAsync<Permissions.LocationAlways>() != PermissionStatus.Granted
+                && await DisplayAlertAsync(
+                    TextResource.Settings_WifiPermissions,
+                    TextResource.Settings_WifiBackgroundLocation,
+                    TextResource.Common_OK,
+                    TextResource.Common_Cancel))
+            {
+                // Request precise foreground location first. Android rejects combined foreground/background requests.
+                if (!await App.Instance.Starter.RequestBackgroundLocationAsync() && OperatingSystem.IsAndroidVersionAtLeast(30))
+                {
+                    AppInfo.ShowSettingsUI();
+                }
+            }
+        }
+
+        private async Task UpdateWifiLocationStatusAsync()
+        {
+            if (DeviceInfo.Platform != DevicePlatform.Android)
+            {
+                return;
+            }
+
+            var permission = TextResource.Settings_WifiLocationNotNeeded;
+            if (OperatingSystem.IsAndroidVersionAtLeast(27))
+            {
+                var foreground = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+                var backgroundMissing = foreground == PermissionStatus.Granted && OperatingSystem.IsAndroidVersionAtLeast(29)
+                    && await Permissions.CheckStatusAsync<Permissions.LocationAlways>() != PermissionStatus.Granted;
+                WifiPermissions.IsVisible = foreground != PermissionStatus.Granted || backgroundMissing;
+                permission = foreground != PermissionStatus.Granted ? TextResource.Settings_WifiPreciseLocationMissing
+                    : backgroundMissing ? TextResource.Settings_WifiBackgroundLocationMissing : TextResource.Settings_WifiLocationGranted;
+            }
+
+            WifiLocationStatus.Text = string.Format(
+                TextResource.Settings_WifiLocationStatus,
+                permission,
+                App.Instance.Starter.IsLocationEnabled() ? TextResource.Settings_WifiLocationOn : TextResource.Settings_WifiLocationOff);
+        }
+
+        private async void OnWindowResumed(object? sender, EventArgs e)
+        {
+            await UpdateWifiLocationStatusAsync();
+            await viewModel.DataStore.StoreToFile();
         }
     }
 }

@@ -50,6 +50,18 @@ namespace TrojanPlusApp.Droid
 
         private static readonly string TAG = typeof(TrojanPlusStarter).Name;
 
+        internal static event Action ManualStopRequested;
+
+        internal static event Action<bool> VpnChanged;
+
+        private static event Action ReleaseBindings;
+
+        // A stopped instance cannot restart its native core. Wait for its binder to die, not just
+        // for the stop reply (which precedes OnDestroy and the delayed process kill).
+        private static IBinder stoppedBinder;
+
+        internal static bool VpnProcessStopping => stoppedBinder?.PingBinder() == true;
+
         private readonly IActivityCommunicator communicator;
         private readonly Context context;
         private readonly Activity activity;
@@ -71,9 +83,10 @@ namespace TrojanPlusApp.Droid
             messengerHandler = new Messenger(new VPNMessageHandler(this));
         }
 
-        // Set by the Quick Settings tile only: invoked when Android refuses the foreground service start, so the
-        // tile can open the app instead. Left null for the activity and job paths, which keep their old behavior.
-        public System.Action StartNotAllowed { get; set; }
+        // Non-activity callers cannot prompt for VPN consent or rely on being allowed to start a foreground service.
+        public Action StartNotAllowed { get; set; }
+
+        internal bool ForceForeground { get; set; }
 
         public void Switch(SettingsModel settings)
         {
@@ -89,56 +102,29 @@ namespace TrojanPlusApp.Droid
             }
         }
 
-        public void StopVPNService()
+        public void StopVPNService(bool automatic = false)
         {
-            if (!serviceIsBound || serviceConnection.Messenger == null)
+            if (!automatic)
             {
-                // Same race as the start path: a tile tap can land before the bind completes.
-                needSendStopMsg = true;
+                ManualStopRequested?.Invoke();
+            }
+
+            SendStopMessage();
+        }
+
+        public void Bind()
+        {
+            if (serviceConnection.Messenger != null)
+            {
+                SendAskStatusMessage();
+            }
+            else
+            {
                 BindVpnService();
-                return;
-            }
-
-            Log.Debug(TAG, "StopVPNService " + context.GetType().Name);
-
-            try
-            {
-                var msg = Message.Obtain(null, VPN_STOP);
-                msg.ReplyTo = messengerHandler;
-
-                serviceConnection.Messenger.Send(msg);
-                communicator.SetStartBtnEnabled(false);
-            }
-            catch (DeadObjectException)
-            {
-                Log.Warn(TAG, "StopVPNService: service process is dead; rebinding");
-                needSendStopMsg = true;
-                RebindAfterDeadService();
-            }
-            catch (RemoteException ex)
-            {
-                Crashes.TrackError(ex);
-                Log.Error(TAG, ex.Message + "\n" + ex.StackTrace);
             }
         }
 
-        public void OnJobServiceStart()
-        {
-            BindVpnService();
-        }
-
-        public void OnJobServiceStop()
-        {
-            UnbindVpnService();
-        }
-
-        public void OnResume()
-        {
-            BindVpnService();
-            RefreshRunningStatus();
-        }
-
-        public void OnStop()
+        public void Unbind()
         {
             UnbindVpnService();
         }
@@ -166,6 +152,52 @@ namespace TrojanPlusApp.Droid
             return false;
         }
 
+        internal void StartAutomatically(SettingsModel settings)
+        {
+            this.settings = settings;
+            StartVPNService();
+        }
+
+        internal void UpdateRunningStatus(bool running)
+        {
+            serviceIsRunning = running;
+            communicator.OnVpnIsRunning(running);
+        }
+
+        private void SendStopMessage()
+        {
+            if (!serviceIsBound || serviceConnection.Messenger == null)
+            {
+                // Same race as the start path: a tile tap can land before the bind completes.
+                needSendStopMsg = true;
+                BindVpnService();
+                return;
+            }
+
+            Log.Debug(TAG, "StopVPNService " + context.GetType().Name);
+
+            try
+            {
+                var msg = Message.Obtain(null, VPN_STOP);
+                msg.ReplyTo = messengerHandler;
+
+                serviceConnection.Messenger.Send(msg);
+                stoppedBinder = serviceConnection.Messenger.Binder;
+                communicator.SetStartBtnEnabled(false);
+            }
+            catch (DeadObjectException)
+            {
+                Log.Warn(TAG, "StopVPNService: service process is dead; rebinding");
+                needSendStopMsg = true;
+                RebindAfterDeadService();
+            }
+            catch (RemoteException ex)
+            {
+                Crashes.TrackError(ex);
+                Log.Error(TAG, ex.Message + "\n" + ex.StackTrace);
+            }
+        }
+
         private void BindVpnService()
         {
             if (!serviceIsBound)
@@ -175,7 +207,15 @@ namespace TrojanPlusApp.Droid
                 Log.Debug(TAG, "BindVpnService " + context.GetType().Name);
 
                 Intent serviceToStart = new Intent(context, typeof(TrojanPlusVPNService));
-                context.BindService(serviceToStart, serviceConnection, Bind.AutoCreate);
+                serviceIsBound = context.BindService(serviceToStart, serviceConnection, Android.Content.Bind.AutoCreate);
+                if (serviceIsBound)
+                {
+                    ReleaseBindings += UnbindVpnService;
+                }
+                else
+                {
+                    StartNotAllowed?.Invoke();
+                }
             }
         }
 
@@ -187,6 +227,7 @@ namespace TrojanPlusApp.Droid
 
                 context.UnbindService(serviceConnection);
                 serviceIsBound = false;
+                ReleaseBindings -= UnbindVpnService;
 
                 // An explicit unbind does not call OnServiceDisconnected, and ":vpn_remote" kills itself after a
                 // stop. Keeping the old Messenger would make the next bind send into a dead process; clearing it
@@ -218,7 +259,7 @@ namespace TrojanPlusApp.Droid
                 try
                 {
                     if (System.OperatingSystem.IsAndroidVersionAtLeast(26)
-                        && (settings == null || settings.EnableAndroidNotification))
+                        && (ForceForeground || settings == null || settings.EnableAndroidNotification))
                     {
                         context.StartForegroundService(serviceToStart);
                     }
@@ -234,6 +275,7 @@ namespace TrojanPlusApp.Droid
                     Log.Warn(TAG, "SendStartMessage: " + ex.GetType().Name);
                     communicator.SetStartBtnEnabled(true);
                     StartNotAllowed();
+                    UnbindVpnService();
                     return;
                 }
 
@@ -243,7 +285,7 @@ namespace TrojanPlusApp.Droid
                 {
                     Bundle data = new Bundle();
                     data.PutString("config", communicator.GetConfigPath());
-                    data.PutBoolean("showNotification", settings == null ? true : settings.EnableAndroidNotification);
+                    data.PutBoolean("showNotification", ForceForeground || settings == null || settings.EnableAndroidNotification);
 
                     var msg = Message.Obtain(null, VPN_START);
                     msg.Data = data;
@@ -304,6 +346,10 @@ namespace TrojanPlusApp.Droid
                 {
                     activity.StartActivityForResult(intent, VPN_START);
                 }
+                else
+                {
+                    StartNotAllowed?.Invoke();
+                }
             }
             else
             {
@@ -337,7 +383,7 @@ namespace TrojanPlusApp.Droid
                     else if (starter.needSendStopMsg)
                     {
                         starter.needSendStopMsg = false;
-                        starter.StopVPNService();
+                        starter.SendStopMessage();
                     }
                     else
                     {
@@ -350,13 +396,12 @@ namespace TrojanPlusApp.Droid
             {
                 Log.Debug(TAG, "OnServiceDisconnected " + starter.context.GetType().Name);
 
-                starter.serviceIsRunning = false;
-                starter.serviceIsBound = false;
+                starter.UnbindVpnService();
                 starter.needSendStartMsg = false;
                 starter.needSendStopMsg = false;
                 starter.communicator.SetStartBtnEnabled(true);
-                starter.RefreshRunningStatus();
-                Messenger = null;
+                starter.UpdateRunningStatus(false);
+                VpnChanged?.Invoke(false);
             }
         }
 
@@ -377,6 +422,11 @@ namespace TrojanPlusApp.Droid
                     case VPN_STATUS_ASK:
                         {
                             Log.Debug(TAG, $"HandleMessage {what} " + starter.context.GetType().Name);
+
+                            if (what == VPN_STATUS_ASK && !starter.serviceIsBound)
+                            {
+                                return;
+                            }
 
                             starter.serviceIsRunning = msg.Data.GetBoolean("start");
 
@@ -401,12 +451,17 @@ namespace TrojanPlusApp.Droid
             {
                 starter.communicator.SetStartBtnEnabled(true);
                 starter.RefreshRunningStatus();
-                if (what != VPN_STATUS_ASK)
+                if (what == VPN_START)
                 {
                     if (!starter.serviceIsRunning)
                     {
-                        starter.UnbindVpnService();
+                        stoppedBinder = starter.serviceConnection.Messenger?.Binder ?? stoppedBinder;
+
+                        // Any remaining client binding would keep the stopped service alive and prevent reset.
+                        ReleaseBindings?.Invoke();
                     }
+
+                    VpnChanged?.Invoke(starter.serviceIsRunning);
                 }
             }
         }

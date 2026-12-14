@@ -28,10 +28,6 @@ namespace TrojanPlusApp.Droid
     using Android.Net;
     using Android.Service.QuickSettings;
     using Android.Util;
-    using Microsoft.Maui.Storage;
-    using Newtonsoft.Json;
-    using TrojanPlusApp.Models;
-    using TrojanPlusApp.Services;
 
     /// <summary>
     /// Quick Settings tile that toggles the VPN. Runs in the main app process and talks to
@@ -55,7 +51,6 @@ namespace TrojanPlusApp.Droid
         private TrojanPlusStarter starter;
         private bool running;
         private bool listening;
-        private bool statusKnown;
         private bool togglePending;
 
         /// <summary>
@@ -80,8 +75,6 @@ namespace TrojanPlusApp.Droid
             base.OnStartListening();
 
             listening = true;
-            statusKnown = false;
-            togglePending = false;
             if (starter == null)
             {
                 starter = new TrojanPlusStarter(this, this);
@@ -90,6 +83,7 @@ namespace TrojanPlusApp.Droid
                 // service start (Android 12+ background restrictions), let the user finish in the app.
                 starter.StartNotAllowed = () =>
                 {
+                    togglePending = false;
                     Log.Warn(TAG, "Foreground service start not allowed from the tile; opening the app");
                     OpenApp();
                 };
@@ -97,20 +91,23 @@ namespace TrojanPlusApp.Droid
 
             // Active tiles only listen briefly (a few ms after RequestListeningState), usually shorter than the
             // IPC round trip to the VPN process, so the reply below can arrive after OnStopListening. Paint the
-            // state synchronously from the marker file the VPN service keeps while it runs (same one the auto
-            // job uses); the status reply then corrects it, e.g. after a killed VPN process left the file behind.
+            // state synchronously from the marker file; the status reply corrects it if the VPN process died.
             running = File.Exists(TrojanPlusMainActivity.RunningConfigPath);
             UpdateTile();
 
             // Bind only (OnResume would also report "not running" before the reply). Binding makes the VPN
             // process answer VPN_STATUS_ASK; the reply updates the tile through OnVpnIsRunning.
-            starter.OnJobServiceStart();
+            starter.Bind();
         }
 
         public override void OnStopListening()
         {
             listening = false;
-            starter?.OnJobServiceStop();
+            if (!togglePending)
+            {
+                starter?.Unbind();
+            }
+
             base.OnStopListening();
         }
 
@@ -138,13 +135,12 @@ namespace TrojanPlusApp.Droid
         public void OnVpnIsRunning(bool running)
         {
             this.running = running;
-            statusKnown = true;
             UpdateTile();
 
             if (togglePending)
             {
                 togglePending = false;
-                Toggle();
+                ToggleKnownState();
             }
         }
 
@@ -153,26 +149,19 @@ namespace TrojanPlusApp.Droid
             return TrojanPlusMainActivity.PrepareConfigPath;
         }
 
-        private static SettingsModel LoadSettings()
-        {
-            // Same storage as DataStore; DataStore itself needs the MAUI App instance, which the tile lacks.
-            var json = Preferences.Get(DataStore.SettingsKey, string.Empty);
-            return (string.IsNullOrEmpty(json) ? null : JsonConvert.DeserializeObject<SettingsModel>(json))
-                ?? new SettingsModel();
-        }
-
         private void Toggle()
         {
-            // The marker-file guess can be stale (a killed VPN process leaves it behind) and a tap can land
-            // before the status reply arrives, which would send STOP to a VPN that is not running. Act only on
-            // the real state: park the tap and let OnVpnIsRunning run it once the VPN process has answered.
-            if (!statusKnown)
+            // Automation can change VPN state while the shade is closed or an old bind is still cached.
+            // Every tap gets a fresh status reply before choosing start or stop.
+            if (!togglePending)
             {
                 togglePending = true;
-                starter.OnJobServiceStart(); // no-op while bound; rebinds if the bind was dropped meanwhile
-                return;
+                starter.Bind();
             }
+        }
 
+        private void ToggleKnownState()
+        {
             if (running)
             {
                 starter.StopVPNService();
@@ -182,11 +171,12 @@ namespace TrojanPlusApp.Droid
             // VPN permission not granted yet, or the app never prepared a config: only the app can fix that.
             if (!File.Exists(TrojanPlusMainActivity.PrepareConfigPath) || VpnService.Prepare(this) != null)
             {
+                starter.Unbind();
                 OpenApp();
                 return;
             }
 
-            starter.Switch(LoadSettings());
+            starter.Switch(TrojanPlusMainActivity.LoadSettings());
         }
 
         private void OpenApp()

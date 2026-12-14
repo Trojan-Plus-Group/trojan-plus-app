@@ -89,6 +89,7 @@ namespace TrojanPlusApp.Droid
         private TrojanPlusNotification notification = null;
         private bool stopping;
         private bool stopped;
+        private bool startAttempted;
         private NativeDebugLog debugLog;
         private string debugLogPath;
         private int debugLogSizeMB = 1;
@@ -130,17 +131,18 @@ namespace TrojanPlusApp.Droid
         public override void OnDestroy()
         {
             Log.Debug(TAG, "OnDestroy");
-            StopVPN();
+
+            // A status-only bind never uses the core. Don't publish a stop or refresh the tile for it.
+            if (startAttempted)
+            {
+                StopVPN();
+
+                // Wait for OnDestroy and queued unbind callbacks before resetting the native process.
+                mainHandler.PostDelayed(ResetProcessWhenStopped, 500);
+            }
+
             messenger.Dispose();
             base.OnDestroy();
-
-            // Run after OnDestroy and queued unbind callbacks, allowing system_server to drain teardown.
-            mainHandler.PostDelayed(
-                () =>
-                {
-                    ResetProcessWhenStopped();
-                },
-                500);
         }
 
         public override bool OnUnbind(Intent intent)
@@ -460,12 +462,13 @@ namespace TrojanPlusApp.Droid
 
             public override void HandleMessage(Message msg)
             {
-                service.replyMessenger = msg.ReplyTo;
                 switch (msg.What)
                 {
                     case TrojanPlusStarter.VPN_START:
                         if (service.worker == null && !service.stopping)
                         {
+                            service.startAttempted = true;
+                            service.replyMessenger = msg.ReplyTo;
                             Log.Debug(TAG, "on VpnServiceHandler.HandleMessage VPN_START");
                             service.prepareConfigPath = msg.Data.GetString("config");
                             service.showNotification = msg.Data.GetBoolean("showNotification");
@@ -478,13 +481,14 @@ namespace TrojanPlusApp.Droid
                         {
                             var reply = Message.Obtain(null, TrojanPlusStarter.VPN_STATUS_ASK);
                             reply.Data = new Bundle();
-                            reply.Data.PutBoolean("start", service.worker != null);
+                            reply.Data.PutBoolean("start", service.worker != null && !service.stopping);
 
                             msg.ReplyTo.Send(reply);
                         }
 
                         break;
                     case TrojanPlusStarter.VPN_STOP:
+                        service.replyMessenger = msg.ReplyTo;
                         Log.Debug(TAG, "on VpnServiceHandler.HandleMessage VPN_STOP");
                         service.StopVPN();
 
