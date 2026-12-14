@@ -451,4 +451,10 @@ Android 10+ 注意， 由于用户隐私更加严格，无法得到 SSID， 所�
   <data name="New_QuicTxUdpPayloadInvalid" xml:space="preserve">
     <value>自定义 QUIC UDP 包长必须是 1200 到 1452 之间的数字。</value>
   </data>
+  <data name="Tile_Connected" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="Tile_Disconnected" xml:space="preserve">
+    <value>未连接</value>
+  </data>
 </root>

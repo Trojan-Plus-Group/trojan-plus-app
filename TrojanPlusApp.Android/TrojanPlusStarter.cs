@@ -21,6 +21,7 @@
 
 namespace TrojanPlusApp.Droid
 {
+    using System;
     using Android.App;
     using Android.Content;
     using Android.Net;
@@ -59,6 +60,7 @@ namespace TrojanPlusApp.Droid
         private bool serviceIsBound = false;
         private bool serviceIsRunning = false;
         private bool needSendStartMsg = false;
+        private bool needSendStopMsg = false;
 
         public TrojanPlusStarter(Context context, IActivityCommunicator communicator)
         {
@@ -68,6 +70,10 @@ namespace TrojanPlusApp.Droid
             serviceConnection = new VPNServiceConnection(this);
             messengerHandler = new Messenger(new VPNMessageHandler(this));
         }
+
+        // Set by the Quick Settings tile only: invoked when Android refuses the foreground service start, so the
+        // tile can open the app instead. Left null for the activity and job paths, which keep their old behavior.
+        public System.Action StartNotAllowed { get; set; }
 
         public void Switch(SettingsModel settings)
         {
@@ -85,23 +91,28 @@ namespace TrojanPlusApp.Droid
 
         public void StopVPNService()
         {
-            if (serviceIsBound && serviceConnection.Messenger != null)
+            if (!serviceIsBound || serviceConnection.Messenger == null)
             {
-                Log.Debug(TAG, "StopVPNService " + context.GetType().Name);
+                // Same race as the start path: a tile tap can land before the bind completes.
+                needSendStopMsg = true;
+                BindVpnService();
+                return;
+            }
 
-                try
-                {
-                    var msg = Message.Obtain(null, VPN_STOP);
-                    msg.ReplyTo = messengerHandler;
+            Log.Debug(TAG, "StopVPNService " + context.GetType().Name);
 
-                    serviceConnection.Messenger.Send(msg);
-                    communicator.SetStartBtnEnabled(false);
-                }
-                catch (RemoteException ex)
-                {
-                    Crashes.TrackError(ex);
-                    Log.Error(TAG, ex.Message + "\n" + ex.StackTrace);
-                }
+            try
+            {
+                var msg = Message.Obtain(null, VPN_STOP);
+                msg.ReplyTo = messengerHandler;
+
+                serviceConnection.Messenger.Send(msg);
+                communicator.SetStartBtnEnabled(false);
+            }
+            catch (RemoteException ex)
+            {
+                Crashes.TrackError(ex);
+                Log.Error(TAG, ex.Message + "\n" + ex.StackTrace);
             }
         }
 
@@ -131,12 +142,14 @@ namespace TrojanPlusApp.Droid
             if (requestCode == VPN_START && resultCode == Result.Ok)
             {
                 communicator.SetStartBtnEnabled(false);
-                if (serviceIsBound)
+                if (serviceIsBound && serviceConnection.Messenger != null)
                 {
                     SendStartMessage();
                 }
                 else
                 {
+                    // Bound but not connected yet (e.g. a tile tap right after the VPN process cold-starts):
+                    // OnServiceConnected sends the start once the messenger exists, instead of dropping it.
                     needSendStartMsg = true;
                     BindVpnService();
                 }
@@ -181,14 +194,26 @@ namespace TrojanPlusApp.Droid
             if (serviceConnection.Messenger != null)
             {
                 Intent serviceToStart = new Intent(context, typeof(TrojanPlusVPNService));
-                if (System.OperatingSystem.IsAndroidVersionAtLeast(26)
-                    && (settings == null || settings.EnableAndroidNotification))
+                try
                 {
-                    context.StartForegroundService(serviceToStart);
+                    if (System.OperatingSystem.IsAndroidVersionAtLeast(26)
+                        && (settings == null || settings.EnableAndroidNotification))
+                    {
+                        context.StartForegroundService(serviceToStart);
+                    }
+                    else
+                    {
+                        context.StartService(serviceToStart);
+                    }
                 }
-                else
+                catch (Exception ex) when (StartNotAllowed != null
+                    && System.OperatingSystem.IsAndroidVersionAtLeast(31)
+                    && ex is ForegroundServiceStartNotAllowedException)
                 {
-                    context.StartService(serviceToStart);
+                    Log.Warn(TAG, "SendStartMessage: " + ex.GetType().Name);
+                    communicator.SetStartBtnEnabled(true);
+                    StartNotAllowed();
+                    return;
                 }
 
                 Log.Debug(TAG, "SendStartMessage " + context.GetType().Name);
@@ -276,6 +301,11 @@ namespace TrojanPlusApp.Droid
                         starter.needSendStartMsg = false;
                         starter.SendStartMessage();
                     }
+                    else if (starter.needSendStopMsg)
+                    {
+                        starter.needSendStopMsg = false;
+                        starter.StopVPNService();
+                    }
                     else
                     {
                         starter.SendAskStatusMessage();
@@ -290,6 +320,7 @@ namespace TrojanPlusApp.Droid
                 starter.serviceIsRunning = false;
                 starter.serviceIsBound = false;
                 starter.needSendStartMsg = false;
+                starter.needSendStopMsg = false;
                 starter.communicator.SetStartBtnEnabled(true);
                 starter.RefreshRunningStatus();
                 Messenger = null;

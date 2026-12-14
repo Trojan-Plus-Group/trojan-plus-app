@@ -217,6 +217,10 @@ namespace TrojanPlusApp.Droid
 
         private void BroadcastStatus(bool started)
         {
+            // The tile lives in the main process and may have no messenger registered here, so refresh it
+            // independently of replyMessenger (covers start, stop and system revoke).
+            TrojanPlusTileService.RequestRefresh(this);
+
             if (replyMessenger != null)
             {
                 var msg = Message.Obtain(null, TrojanPlusStarter.VPN_START);

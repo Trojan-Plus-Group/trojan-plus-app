@@ -464,4 +464,10 @@ CAUTION: because privacy information controlling is much more strict in Android 
   <data name="New_QuicTxUdpPayloadInvalid" xml:space="preserve">
     <value>Custom QUIC UDP payload size must be a number from 1200 to 1452.</value>
   </data>
+  <data name="Tile_Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Tile_Disconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
 </root>
