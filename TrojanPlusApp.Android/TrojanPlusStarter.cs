@@ -50,7 +50,7 @@ namespace TrojanPlusApp.Droid
 
         private static readonly string TAG = typeof(TrojanPlusStarter).Name;
 
-        internal static event Action ManualStopRequested;
+        internal static event Action ManualOverrideRequested;
 
         internal static event Action<bool> VpnChanged;
 
@@ -98,6 +98,7 @@ namespace TrojanPlusApp.Droid
             }
             else
             {
+                ManualOverrideRequested?.Invoke();
                 StartVPNService();
             }
         }
@@ -106,7 +107,7 @@ namespace TrojanPlusApp.Droid
         {
             if (!automatic)
             {
-                ManualStopRequested?.Invoke();
+                ManualOverrideRequested?.Invoke();
             }
 
             SendStopMessage();

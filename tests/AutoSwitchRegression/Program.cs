@@ -32,6 +32,8 @@ Expect("no options", AutoAction.Nothing, cell, null, paused: true);
 settings.AutoPauseAnyWifi = true;
 Expect("any Wi-Fi", AutoAction.Pause, wifi, null, running: true);
 Expect("any Wi-Fi resume", AutoAction.Start, cell, null, paused: true);
+Expect("manual start prevents pause on the same Wi-Fi", AutoAction.Nothing, wifi, null, running: true, manual: true);
+Expect("network change restores auto pause", AutoAction.Pause, wifi, null, running: true);
 Console.WriteLine("PASS: Wi-Fi auto-switch decisions and legacy settings.");
 
 void Expect(string name, AutoAction expected, AutoTransport transport, string ssid, bool running = false, bool paused = false, bool manual = false)
