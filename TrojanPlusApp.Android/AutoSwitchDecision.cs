@@ -31,9 +31,9 @@ namespace TrojanPlusApp.Droid
             return wifi ? AutoTransport.Wifi : cellular ? AutoTransport.Cellular : AutoTransport.None;
         }
 
-        public static AutoAction Decide(AutoTransport transport, string ssid, SettingsModel settings, bool vpnRunning, bool autoPaused, bool manualStopped)
+        public static AutoAction Decide(AutoTransport transport, string ssid, SettingsModel settings, bool vpnRunning, bool autoPaused, bool manualOverride)
         {
-            if (manualStopped || transport == AutoTransport.None || !IsEnabled(settings))
+            if (manualOverride || transport == AutoTransport.None || !IsEnabled(settings))
             {
                 return AutoAction.Nothing;
             }

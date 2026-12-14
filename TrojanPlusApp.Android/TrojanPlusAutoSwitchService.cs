@@ -14,12 +14,14 @@ namespace TrojanPlusApp.Droid
     using Android.OS;
     using Android.Util;
     using AndroidX.Core.App;
+    using Microsoft.Maui.Storage;
     using TrojanPlusApp.Models;
     using TrojanPlusApp.Resx;
 
     [Service(Name = "com.trojan_plus.android.TrojanPlusAutoSwitchService", Exported = false, ForegroundServiceType = (ForegroundService)0x40000000)]
     public class TrojanPlusAutoSwitchService : Service, TrojanPlusStarter.IActivityCommunicator
     {
+        private const string AutoPausedKey = "AutoSwitchPaused";
         private const string ChannelId = "TrojanPlusAutoStartStopChannel";
         private const int NotificationId = 1001;
         private const string Tag = nameof(TrojanPlusAutoSwitchService);
@@ -33,7 +35,7 @@ namespace TrojanPlusApp.Droid
         private (AutoTransport Transport, long Network) lastNetwork;
         private AutoAction pending;
         private bool autoPaused;
-        private (AutoTransport Transport, long Network)? manualStopNetwork;
+        private (AutoTransport Transport, long Network)? manualOverrideNetwork;
         private bool startFailed;
         private bool evaluating;
         private bool destroyed;
@@ -45,13 +47,14 @@ namespace TrojanPlusApp.Droid
         public override void OnCreate()
         {
             base.OnCreate();
+            autoPaused = Preferences.Get(AutoPausedKey, false);
             evaluate = new Java.Lang.Runnable(Evaluate);
             starter = new TrojanPlusStarter(this, this)
             {
                 ForceForeground = true,
                 StartNotAllowed = OnStartFailed,
             };
-            TrojanPlusStarter.ManualStopRequested += OnManualStop;
+            TrojanPlusStarter.ManualOverrideRequested += OnManualOverride;
             TrojanPlusStarter.VpnChanged += OnVpnChanged;
 
             if (OperatingSystem.IsAndroidVersionAtLeast(26))
@@ -102,7 +105,7 @@ namespace TrojanPlusApp.Droid
             destroyed = true;
             connectivity.UnregisterNetworkCallback(callback);
             handler.RemoveCallbacks(evaluate);
-            TrojanPlusStarter.ManualStopRequested -= OnManualStop;
+            TrojanPlusStarter.ManualOverrideRequested -= OnManualOverride;
             TrojanPlusStarter.VpnChanged -= OnVpnChanged;
             starter.Unbind();
             StopForeground(StopForegroundFlags.Remove);
@@ -128,7 +131,7 @@ namespace TrojanPlusApp.Droid
                 {
                     if (running)
                     {
-                        autoPaused = false;
+                        SetAutoPaused(false);
                     }
                     else
                     {
@@ -144,6 +147,27 @@ namespace TrojanPlusApp.Droid
             {
                 evaluating = false;
                 Apply(running);
+            }
+        }
+
+        internal static void StartFrom(Context context)
+        {
+            var intent = new Intent(context, typeof(TrojanPlusAutoSwitchService));
+            if (OperatingSystem.IsAndroidVersionAtLeast(26))
+            {
+                try
+                {
+                    context.StartForegroundService(intent);
+                }
+                catch (Exception ex) when (OperatingSystem.IsAndroidVersionAtLeast(31)
+                    && ex is ForegroundServiceStartNotAllowedException)
+                {
+                    Log.Warn(Tag, "Auto-switch foreground start denied; retry on next activity resume");
+                }
+            }
+            else
+            {
+                context.StartService(intent);
             }
         }
 
@@ -204,15 +228,15 @@ namespace TrojanPlusApp.Droid
             }
 
             var (transport, network, ssid) = ReadNetwork();
-            Log.Debug(Tag, $"Network={transport}; paused={autoPaused}; manual={manualStopNetwork.HasValue}");
+            Log.Debug(Tag, $"Network={transport}; paused={autoPaused}; manual={manualOverrideNetwork.HasValue}");
             if (!lastNetwork.Equals((transport, network)))
             {
                 lastNetwork = (transport, network);
                 if (transport != AutoTransport.None)
                 {
-                    if (manualStopNetwork.HasValue && !manualStopNetwork.Value.Equals(lastNetwork))
+                    if (manualOverrideNetwork.HasValue && !manualOverrideNetwork.Value.Equals(lastNetwork))
                     {
-                        manualStopNetwork = null;
+                        manualOverrideNetwork = null;
                     }
 
                     startFailed = false;
@@ -223,9 +247,9 @@ namespace TrojanPlusApp.Droid
 
             // Probe IPC only when a decision can do work. No permanent VPN binding: it prevents process reset.
             if ((File.Exists(TrojanPlusMainActivity.RunningConfigPath)
-                && AutoSwitchDecision.Decide(transport, ssid, settings, true, autoPaused, manualStopNetwork.HasValue) == AutoAction.Pause)
+                && AutoSwitchDecision.Decide(transport, ssid, settings, true, autoPaused, manualOverrideNetwork.HasValue) == AutoAction.Pause)
                 || (!startFailed && File.Exists(GetConfigPath())
-                    && AutoSwitchDecision.Decide(transport, ssid, settings, false, autoPaused, manualStopNetwork.HasValue) == AutoAction.Start))
+                    && AutoSwitchDecision.Decide(transport, ssid, settings, false, autoPaused, manualOverrideNetwork.HasValue) == AutoAction.Start))
             {
                 evaluating = true;
                 starter.Bind();
@@ -235,10 +259,10 @@ namespace TrojanPlusApp.Droid
         private void Apply(bool running)
         {
             var (transport, _, ssid) = ReadNetwork();
-            pending = AutoSwitchDecision.Decide(transport, ssid, settings, running, autoPaused, manualStopNetwork.HasValue);
+            pending = AutoSwitchDecision.Decide(transport, ssid, settings, running, autoPaused, manualOverrideNetwork.HasValue);
             if (pending == AutoAction.Pause)
             {
-                autoPaused = true;
+                SetAutoPaused(true);
                 Log.Info(Tag, "Pausing VPN on Wi-Fi");
                 starter.StopVPNService(automatic: true);
             }
@@ -256,14 +280,20 @@ namespace TrojanPlusApp.Droid
             UpdateNotification(transport, ssid);
         }
 
-        private void OnManualStop()
+        private void SetAutoPaused(bool paused)
         {
-            autoPaused = false;
+            autoPaused = paused;
+            Preferences.Set(AutoPausedKey, paused);
+        }
+
+        private void OnManualOverride()
+        {
+            SetAutoPaused(false);
             if (settings != null)
             {
                 var (transport, network, _) = ReadNetwork();
-                manualStopNetwork = (transport, network);
-                lastNetwork = manualStopNetwork.Value;
+                manualOverrideNetwork = (transport, network);
+                lastNetwork = manualOverrideNetwork.Value;
             }
 
             Schedule();
