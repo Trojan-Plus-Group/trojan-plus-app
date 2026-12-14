@@ -42,6 +42,10 @@ namespace TrojanPlusApp.Views
             InitializeComponent();
 
             BindingContext = viewModel = new SettingsViewModel();
+
+            // The static DataStore outlives the activity; unloaded pages must stop observing its SSIDs.
+            WifiNetworks.Loaded += (_, _) => BindableLayout.SetItemsSource(WifiNetworks, viewModel.Settings.AutoStopWifi);
+            WifiNetworks.Unloaded += (_, _) => BindableLayout.SetItemsSource(WifiNetworks, null);
         }
 
         public async void OnAutoStartToggled(object sender, ToggledEventArgs e)
