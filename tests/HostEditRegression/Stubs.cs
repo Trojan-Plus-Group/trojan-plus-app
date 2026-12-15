@@ -43,7 +43,7 @@ namespace TrojanPlusApp
         public static App Instance { get; } = new();
         public StarterStub Starter => null;
         public string DataPathParent { get; } = Path.Combine(Path.GetTempPath(), "HostEditRegression-" + Guid.NewGuid().ToString("N"));
-        public bool IsVpnServiceRunning => false;
+        public bool IsVpnServiceRunning { get; set; }
         public bool IsStartBtnEnabled => true;
     }
 

@@ -95,11 +95,16 @@ namespace TrojanPlusApp.Models
 }
 namespace TrojanPlusApp.ViewModels
 {
-    public sealed class Settings { public string HostRunningName { get; set; } = ""; }
+    public sealed class Settings
+    {
+        public string HostRunningName { get; set; } = "";
+        public string? PreparedHostName { get; set; }
+    }
     public sealed class Store
     {
         public Settings Settings { get; } = new();
         public bool HasHost(string name) => false;
+        public Task StoreToFile() => Task.CompletedTask;
     }
     public sealed class HostsViewModel
     {
@@ -110,7 +115,6 @@ namespace TrojanPlusApp.ViewModels
         public Models.HostModel? CurretSelectHost { get; set; }
         public bool IsConnectBtnEnabled { get; set; }
         public void SelectedHostItem(string name) { }
-        public void SetHostGoingToRun(string name) { }
         public List<Models.HostModel> Items { get; } = new();
         public Task UpdateItemAsync(string? name, Models.HostModel item) => Task.CompletedTask;
         public Models.HostModel? FindHostByName(string? name) => null;
