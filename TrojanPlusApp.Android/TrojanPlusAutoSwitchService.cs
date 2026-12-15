@@ -189,7 +189,7 @@ namespace TrojanPlusApp.Droid
             handler.PostDelayed(evaluate, delay);
         }
 
-        private (AutoTransport Transport, long Network, string Ssid) ReadNetwork()
+        private (AutoTransport Transport, long Network, string Ssid, bool CanReadSsid) ReadNetwork()
         {
             // The default callback sees our VPN. Prefer connected Wi-Fi over cellular from the full
             // non-VPN set, not from callback order. Pick one Wi-Fi consistently during handover.
@@ -199,8 +199,10 @@ namespace TrojanPlusApp.Droid
             var cellular = networks.Keys.Where(network => networks[network].HasTransport(TransportType.Cellular))
                 .OrderBy(network => network).FirstOrDefault();
             var transport = AutoSwitchDecision.SelectTransport(wifi.Key != 0, cellular != 0);
-            return (transport, wifi.Key != 0 ? wifi.Key : cellular, wifi.Key != 0 && !settings.AutoPauseAnyWifi && settings.AutoStopWifi.Count > 0
-                ? WifiNetworkName.Read(this, wifi.Value, background: true) : null);
+            var canReadSsid = wifi.Key != 0 && WifiNetworkName.CanRead(this, background: true);
+            var ssid = canReadSsid && settings.AutoStopWifi.Count > 0
+                ? WifiNetworkName.Read(this, wifi.Value, background: true) : null;
+            return (transport, wifi.Key != 0 ? wifi.Key : cellular, ssid, canReadSsid);
         }
 
         private void Evaluate()
@@ -217,7 +219,7 @@ namespace TrojanPlusApp.Droid
                 return;
             }
 
-            var (transport, network, ssid) = ReadNetwork();
+            var (transport, network, ssid, canReadSsid) = ReadNetwork();
             Log.Debug(Tag, $"Network={transport}; paused={autoPaused}; manual={manualOverrideNetwork.HasValue}");
             if (!lastNetwork.Equals((transport, network)))
             {
@@ -233,13 +235,13 @@ namespace TrojanPlusApp.Droid
                 }
             }
 
-            UpdateNotification(transport, ssid);
+            UpdateNotification(transport, ssid, canReadSsid);
 
             // Probe IPC only when a decision can do work. No permanent VPN binding: it prevents process reset.
             if ((File.Exists(TrojanPlusMainActivity.RunningConfigPath)
-                && AutoSwitchDecision.Decide(transport, ssid, settings, true, autoPaused, manualOverrideNetwork.HasValue) == AutoAction.Pause)
+                && AutoSwitchDecision.Decide(transport, ssid, canReadSsid, settings, true, autoPaused, manualOverrideNetwork.HasValue) == AutoAction.Pause)
                 || (!startFailed && File.Exists(GetConfigPath())
-                    && AutoSwitchDecision.Decide(transport, ssid, settings, false, autoPaused, manualOverrideNetwork.HasValue) == AutoAction.Start))
+                    && AutoSwitchDecision.Decide(transport, ssid, canReadSsid, settings, false, autoPaused, manualOverrideNetwork.HasValue) == AutoAction.Start))
             {
                 evaluating = true;
                 starter.Bind();
@@ -248,8 +250,8 @@ namespace TrojanPlusApp.Droid
 
         private void Apply(bool running)
         {
-            var (transport, _, ssid) = ReadNetwork();
-            pending = AutoSwitchDecision.Decide(transport, ssid, settings, running, autoPaused, manualOverrideNetwork.HasValue);
+            var (transport, _, ssid, canReadSsid) = ReadNetwork();
+            pending = AutoSwitchDecision.Decide(transport, ssid, canReadSsid, settings, running, autoPaused, manualOverrideNetwork.HasValue);
             if (pending == AutoAction.Pause)
             {
                 SetAutoPaused(true);
@@ -267,7 +269,7 @@ namespace TrojanPlusApp.Droid
                 starter.Unbind();
             }
 
-            UpdateNotification(transport, ssid);
+            UpdateNotification(transport, ssid, canReadSsid);
         }
 
         private void SetAutoPaused(bool paused)
@@ -281,7 +283,7 @@ namespace TrojanPlusApp.Droid
             SetAutoPaused(false);
             if (settings != null)
             {
-                var (transport, network, _) = ReadNetwork();
+                var (transport, network, _, _) = ReadNetwork();
                 manualOverrideNetwork = (transport, network);
                 lastNetwork = manualOverrideNetwork.Value;
             }
@@ -316,12 +318,12 @@ namespace TrojanPlusApp.Droid
                 .Build();
         }
 
-        private void UpdateNotification(AutoTransport transport, string ssid)
+        private void UpdateNotification(AutoTransport transport, string ssid, bool canReadSsid)
         {
             var title = autoPaused && transport == AutoTransport.Wifi
                 ? string.Format(TextResource.Notification_AutoPaused, ssid ?? TextResource.Notification_AutoWifi)
                 : TextResource.Notification_AutoSwitchOn;
-            var hint = transport == AutoTransport.Wifi && !settings.AutoPauseAnyWifi && settings.AutoStopWifi.Count > 0 && ssid == null
+            var hint = canReadSsid && settings.AutoStopWifi.Count > 0 && ssid == null
                 ? TextResource.Notification_AutoSsidUnknown : null;
             if (title != notificationTitle || hint != notificationHint)
             {

@@ -30,7 +30,6 @@ namespace TrojanPlusApp.Models
 
         public bool EnableAndroidNotification { get; set; } = true;
         public bool AutoStartCellur { get; set; }
-        public bool AutoPauseAnyWifi { get; set; }
         public ObservableCollection<string> AutoStopWifi { get; set; } = new ObservableCollection<string>();
     }
 }

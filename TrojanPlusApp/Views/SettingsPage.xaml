@@ -59,14 +59,6 @@
 					<Label IsVisible="{OnPlatform Android=True, Default=False}" 
 					   Text="{x:Static resources:TextResource.Settings_AutoStartCellurDetail}" FontSize="Small" />
 
-					<BoxView Color="Gray" WidthRequest="1" HeightRequest="1" />
-					<Grid ColumnDefinitions="*,Auto">
-						<Label Text="{x:Static resources:TextResource.Settings_AutoPauseAnyWifi}" VerticalOptions="Center" FontSize="Medium" />
-						<Switch IsToggled="{Binding Settings.AutoPauseAnyWifi}" Grid.Column="1" Toggled="OnAnyWifiToggled"
-								SemanticProperties.Description="{x:Static resources:TextResource.Settings_AutoPauseAnyWifi}" />
-					</Grid>
-					<Label Text="{x:Static resources:TextResource.Settings_AutoPauseAnyWifiDetail}" FontSize="Small" />
-
 					<!-- Wi-Fi list -->
 					<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
 					<StackLayout Orientation="Vertical" HorizontalOptions="FillAndExpand" IsVisible="{OnPlatform Android=True, Default=False}" >
@@ -76,12 +68,6 @@
 										 HorizontalOptions="EndAndExpand" WidthRequest="44" VerticalOptions="Center" Clicked="OnAddWifiClicked"
 										 SemanticProperties.Description="{x:Static resources:TextResource.Settings_AutoStopWifiAdd}" />
 						</StackLayout>
-						<Grid ColumnDefinitions="*,Auto">
-							<Label Text="{x:Static resources:TextResource.Settings_WifiUseLocation}" VerticalOptions="Center" FontSize="Medium" />
-							<Switch x:Name="WifiUseLocation" Grid.Column="1" VerticalOptions="Center" Toggled="OnWifiUseLocationToggled"
-									SemanticProperties.Description="{x:Static resources:TextResource.Settings_WifiUseLocation}" />
-						</Grid>
-						<Label Text="{x:Static resources:TextResource.Settings_WifiUseLocationDetail}" FontSize="Small" />
 						<StackLayout x:Name="WifiNetworks" Orientation="Vertical">
 							<d:BindableLayout.ItemsSource>
 								<x:Array Type="{x:Type x:String}">
@@ -101,6 +87,12 @@
 							</BindableLayout.ItemTemplate>
 						</StackLayout>
 						<Label Text="{x:Static resources:TextResource.Settings_AutoStopWifiDetail}" FontSize="Small" />
+						<Grid ColumnDefinitions="*,Auto">
+							<Label Text="{x:Static resources:TextResource.Settings_WifiUseLocation}" VerticalOptions="Center" FontSize="Medium" />
+							<Switch x:Name="WifiUseLocation" Grid.Column="1" VerticalOptions="Center" Toggled="OnWifiUseLocationToggled"
+									SemanticProperties.Description="{x:Static resources:TextResource.Settings_WifiUseLocation}" />
+						</Grid>
+						<Label Text="{x:Static resources:TextResource.Settings_WifiUseLocationDetail}" FontSize="Small" />
 						<Label x:Name="WifiLocationStatus" FontSize="Small" />
 					</StackLayout>
 

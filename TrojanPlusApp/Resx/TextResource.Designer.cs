@@ -815,15 +815,6 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to &lt;No any LoadBalance node&gt;.
-        /// </summary>
-        public static string New_LoadBalanceHost_NoHosts {
-            get {
-                return ResourceManager.GetString("New_LoadBalanceHost_NoHosts", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Please select a host:.
         /// </summary>
         public static string New_LoadBalanceHost_Title {
@@ -932,7 +923,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Trojan Plus auto start and stop VPN notification, you can change this in Trojan Plus App&apos;s Settings page..
+        ///   Looks up a localized string similar to Shows that automatic VPN switching is active.
         /// </summary>
         public static string Notification_AutoChannelDescription {
             get {
@@ -941,29 +932,11 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Trojan Plus Auto Start/Stop Notification.
+        ///   Looks up a localized string similar to Automatic switching.
         /// </summary>
         public static string Notification_AutoChannelName {
             get {
                 return ResourceManager.GetString("Notification_AutoChannelName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Trojan Plus VPN Auto Started in Cellur.
-        /// </summary>
-        public static string Notification_AutoStart {
-            get {
-                return ResourceManager.GetString("Notification_AutoStart", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Trojan Plus VPN Auto Stopped in Wifi.
-        /// </summary>
-        public static string Notification_AutoStop {
-            get {
-                return ResourceManager.GetString("Notification_AutoStop", resourceCulture);
             }
         }
         
@@ -995,7 +968,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Auto Function Note.
+        ///   Looks up a localized string similar to About automatic switching.
         /// </summary>
         public static string Settings_AutoFunctionNote {
             get {
@@ -1004,7 +977,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to As we test, in order to saving battery, latest Android&apos;s system (Android 9/10) will limit backgroud tasks auto-start by themself so that these 2 auto function do not response as soon as condition fullfilled, they all have a uncertain delay time..
+        ///   Looks up a localized string similar to Automatic switching runs as a small background service with its own notification, so Android does not stop it.
         /// </summary>
         public static string Settings_AutoFunctionNoteDetail {
             get {
@@ -1013,7 +986,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Auto Start in Cellur Network.
+        ///   Looks up a localized string similar to Auto start on mobile data.
         /// </summary>
         public static string Settings_AutoStartCellur {
             get {
@@ -1022,7 +995,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Auto start VPN service in cellur network by former starting host config..
+        ///   Looks up a localized string similar to Start the VPN with the last connected host when the phone switches to mobile data.
         /// </summary>
         public static string Settings_AutoStartCellurDetail {
             get {
@@ -1031,7 +1004,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Auto Stop in Wifi Network.
+        ///   Looks up a localized string similar to Auto stop on Wi-Fi.
         /// </summary>
         public static string Settings_AutoStopWifi {
             get {
@@ -1040,7 +1013,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Please Add a Wifi SSID.
+        ///   Looks up a localized string similar to Add Wi-Fi network.
         /// </summary>
         public static string Settings_AutoStopWifiAdd {
             get {
@@ -1049,7 +1022,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Do you want to delete this wifi SSID which can auto stop VPN?.
+        ///   Looks up a localized string similar to Remove this Wi-Fi network from the list?
         /// </summary>
         public static string Settings_AutoStopWifiDelete {
             get {
@@ -1058,7 +1031,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up localized Wi-Fi pause and location requirements.
+        ///   Looks up localized Wi-Fi auto-stop and location requirements.
         /// </summary>
         public static string Settings_AutoStopWifiDetail {
             get {
@@ -1067,7 +1040,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Show Notification.
+        ///   Looks up a localized string similar to Show notification.
         /// </summary>
         public static string Settings_EnableAndroidNotification {
             get {
@@ -1076,7 +1049,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Display a notification in status bar to indicate VPN service is running..
+        ///   Looks up a localized string similar to Show a status bar notification while the VPN is running.
         /// </summary>
         public static string Settings_EnableAndroidNotificationDetail {
             get {
@@ -1101,18 +1074,6 @@ namespace TrojanPlusApp.Resx {
                 return ResourceManager.GetString("Tile_Disconnected", resourceCulture);
             }
         }
-        public static string Settings_AutoPauseAnyWifi {
-            get {
-                return ResourceManager.GetString("Settings_AutoPauseAnyWifi", resourceCulture);
-            }
-        }
-
-        public static string Settings_AutoPauseAnyWifiDetail {
-            get {
-                return ResourceManager.GetString("Settings_AutoPauseAnyWifiDetail", resourceCulture);
-            }
-        }
-
         public static string Settings_WifiPermissions {
             get {
                 return ResourceManager.GetString("Settings_WifiPermissions", resourceCulture);

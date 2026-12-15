@@ -277,9 +277,6 @@
   <data name="New_LoadBalanceHost_Error" xml:space="preserve">
     <value>You need to add another host with pipeline mode firstly.</value>
   </data>
-  <data name="New_LoadBalanceHost_NoHosts" xml:space="preserve">
-    <value>&lt;No any LoadBalance node&gt;</value>
-  </data>
   <data name="New_LoadBalanceHost_Title" xml:space="preserve">
     <value>Please select a host:</value>
   </data>
@@ -317,16 +314,10 @@
     <value>Save</value>
   </data>
   <data name="Notification_AutoChannelDescription" xml:space="preserve">
-    <value>Trojan Plus auto start and stop VPN notification, you can change this in Trojan Plus App's Settings page.</value>
+    <value>Shows that automatic VPN switching is active.</value>
   </data>
   <data name="Notification_AutoChannelName" xml:space="preserve">
-    <value>Trojan Plus Auto Start/Stop Notification</value>
-  </data>
-  <data name="Notification_AutoStart" xml:space="preserve">
-    <value>Trojan Plus VPN Auto Started in Cellur</value>
-  </data>
-  <data name="Notification_AutoStop" xml:space="preserve">
-    <value>Trojan Plus VPN Auto Stopped in Wifi</value>
+    <value>Automatic switching</value>
   </data>
   <data name="Notification_ChannelDescription" xml:space="preserve">
     <value>Trojan Plus can help you bypass GFW.</value>
@@ -338,34 +329,34 @@
     <value>Trojan Plus Service is running as VPN</value>
   </data>
   <data name="Settings_AutoFunctionNote" xml:space="preserve">
-    <value>Auto Function Note</value>
+    <value>About automatic switching</value>
   </data>
   <data name="Settings_AutoFunctionNoteDetail" xml:space="preserve">
-    <value>Auto switching runs as a small foreground service with its own notification so Android does not stop it in the background.</value>
+    <value>Automatic switching runs as a small background service with its own notification, so Android does not stop it.</value>
   </data>
   <data name="Settings_AutoStartCellur" xml:space="preserve">
-    <value>Auto Start in Cellur Network</value>
+    <value>Auto start on mobile data</value>
   </data>
   <data name="Settings_AutoStartCellurDetail" xml:space="preserve">
-    <value>Start the VPN on mobile data using the last prepared configuration.</value>
+    <value>Start the VPN with the last connected host when the phone switches to mobile data.</value>
   </data>
   <data name="Settings_AutoStopWifi" xml:space="preserve">
-    <value>Auto Stop in Wifi Network</value>
+    <value>Auto stop on Wi-Fi</value>
   </data>
   <data name="Settings_AutoStopWifiAdd" xml:space="preserve">
-    <value>Please Add a Wifi SSID</value>
+    <value>Add Wi-Fi network</value>
   </data>
   <data name="Settings_AutoStopWifiDelete" xml:space="preserve">
-    <value>Do you want to delete this wifi SSID which can auto stop VPN?</value>
+    <value>Remove this Wi-Fi network from the list?</value>
   </data>
   <data name="Settings_AutoStopWifiDetail" xml:space="preserve">
-    <value>Pause the VPN while connected to one of these Wi-Fi networks and resume it when you leave. On Android 8.1 and later, Android only reveals the Wi-Fi name to apps with location permission ("Allow all the time" on Android 10 and later) and with system location turned on. Without them, use "Pause on any Wi-Fi" instead.</value>
+    <value>Stop the VPN on the Wi-Fi networks listed above and start it again when you leave them. If Trojan Plus cannot read Wi-Fi names (see the location switch below), the VPN stops on any Wi-Fi. Leave the list empty to turn this off.</value>
   </data>
   <data name="Settings_EnableAndroidNotification" xml:space="preserve">
-    <value>Show Notification</value>
+    <value>Show notification</value>
   </data>
   <data name="Settings_EnableAndroidNotificationDetail" xml:space="preserve">
-    <value>Display a notification in status bar to indicate VPN service is running.</value>
+    <value>Show a status bar notification while the VPN is running.</value>
   </data>
   <data name="New_DebugLogLevel" xml:space="preserve">
     <value>Log level</value>
@@ -469,17 +460,11 @@
   <data name="Tile_Disconnected" xml:space="preserve">
     <value>Disconnected</value>
   </data>
-  <data name="Settings_AutoPauseAnyWifi" xml:space="preserve">
-    <value>Pause on any Wi-Fi</value>
-  </data>
-  <data name="Settings_AutoPauseAnyWifiDetail" xml:space="preserve">
-    <value>Pause the VPN on every Wi-Fi network and resume it on mobile data. Needs no location permission.</value>
-  </data>
   <data name="Settings_WifiPermissions" xml:space="preserve">
-    <value>Wi-Fi location permissions</value>
+    <value>Location for Wi-Fi names</value>
   </data>
   <data name="Settings_WifiBackgroundLocation" xml:space="preserve">
-    <value>To read Wi-Fi names in the background, choose "Allow all the time" for location. Pause on any Wi-Fi does not need location.</value>
+    <value>To read Wi-Fi names in the background, set location to "Allow all the time" on the next screen.</value>
   </data>
   <data name="Settings_WifiUseCurrent" xml:space="preserve">
     <value>Add the currently connected network “{0}”?</value>
@@ -488,10 +473,10 @@
     <value>Enter Wi-Fi name manually</value>
   </data>
   <data name="Settings_WifiUseLocation" xml:space="preserve">
-    <value>Use location to read the Wi-Fi name</value>
+    <value>Use location to read Wi-Fi names</value>
   </data>
   <data name="Settings_WifiUseLocationDetail" xml:space="preserve">
-    <value>Needed for the Wi-Fi list above. Android only gives the Wi-Fi name to apps with location permission set to "Allow all the time" and with system location on. Not needed for "Pause on any Wi-Fi".</value>
+    <value>Android only gives Wi-Fi names to apps with location set to "Allow all the time" and system location on. Turn this on to stop the VPN only on the listed networks.</value>
   </data>
   <data name="Settings_WifiEnableSystemLocation" xml:space="preserve">
     <value>To read Wi-Fi names, turn on system location in Android settings.</value>
@@ -518,10 +503,10 @@
     <value>System location off</value>
   </data>
   <data name="Notification_AutoSwitchOn" xml:space="preserve">
-    <value>Auto switch on</value>
+    <value>Automatic switching on</value>
   </data>
   <data name="Notification_AutoPaused" xml:space="preserve">
-    <value>Paused on {0}</value>
+    <value>Stopped on {0}</value>
   </data>
   <data name="Notification_AutoWifi" xml:space="preserve">
     <value>Wi-Fi</value>
