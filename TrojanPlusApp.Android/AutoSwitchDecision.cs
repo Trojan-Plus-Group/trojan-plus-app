@@ -23,7 +23,7 @@ namespace TrojanPlusApp.Droid
     {
         public static bool IsEnabled(SettingsModel settings)
         {
-            return settings.AutoPauseAnyWifi || settings.AutoStopWifi.Count > 0 || settings.AutoStartCellur;
+            return settings.AutoStopWifi.Count > 0 || settings.AutoStartCellur;
         }
 
         public static AutoTransport SelectTransport(bool wifi, bool cellular)
@@ -31,16 +31,24 @@ namespace TrojanPlusApp.Droid
             return wifi ? AutoTransport.Wifi : cellular ? AutoTransport.Cellular : AutoTransport.None;
         }
 
-        public static AutoAction Decide(AutoTransport transport, string ssid, SettingsModel settings, bool vpnRunning, bool autoPaused, bool manualOverride)
+        public static AutoAction Decide(AutoTransport transport, string ssid, bool canReadSsid, SettingsModel settings, bool vpnRunning, bool autoPaused, bool manualOverride)
         {
             if (manualOverride || transport == AutoTransport.None || !IsEnabled(settings))
             {
                 return AutoAction.Nothing;
             }
 
-            if (transport == AutoTransport.Wifi && (settings.AutoPauseAnyWifi || (ssid != null && settings.AutoStopWifi.Contains(ssid))))
+            if (transport == AutoTransport.Wifi && settings.AutoStopWifi.Count > 0)
             {
-                return vpnRunning ? AutoAction.Pause : AutoAction.Nothing;
+                if (canReadSsid && ssid == null)
+                {
+                    return AutoAction.Nothing;
+                }
+
+                if (!canReadSsid || settings.AutoStopWifi.Contains(ssid))
+                {
+                    return vpnRunning ? AutoAction.Pause : AutoAction.Nothing;
+                }
             }
 
             return !vpnRunning && (autoPaused || (transport == AutoTransport.Cellular && settings.AutoStartCellur))

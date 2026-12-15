@@ -19,13 +19,18 @@ namespace TrojanPlusApp.Droid
             return location.IsLocationEnabled;
         }
 
+        public static bool CanRead(Context context, bool background = false)
+        {
+            return context.CheckSelfPermission(Android.Manifest.Permission.AccessFineLocation) == Permission.Granted
+                && IsLocationEnabled(context)
+                && (!background || context.CheckSelfPermission(Android.Manifest.Permission.AccessBackgroundLocation) == Permission.Granted);
+        }
+
         public static string Read(Context context, NetworkCapabilities capabilities, bool background = false)
         {
             // Android may cache capabilities after a permission/location change. Never use a cached name
             // once its prerequisites are missing.
-            if (context.CheckSelfPermission(Android.Manifest.Permission.AccessFineLocation) != Permission.Granted
-                || !IsLocationEnabled(context)
-                || (background && context.CheckSelfPermission(Android.Manifest.Permission.AccessBackgroundLocation) != Permission.Granted))
+            if (!CanRead(context, background))
             {
                 return null;
             }

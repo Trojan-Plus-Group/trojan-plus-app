@@ -61,15 +61,6 @@ namespace TrojanPlusApp.Views
             }
         }
 
-        public async void OnAnyWifiToggled(object sender, ToggledEventArgs e)
-        {
-            if (viewModel != null && BindingContext == viewModel)
-            {
-                viewModel.Settings.AutoPauseAnyWifi = e.Value;
-                await viewModel.DataStore.StoreToFile();
-            }
-        }
-
         public async void OnAddWifiClicked(object sender, EventArgs e)
         {
             if (addingWifi || changingWifiLocation)

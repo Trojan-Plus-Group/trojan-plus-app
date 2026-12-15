@@ -267,9 +267,6 @@
   <data name="New_LoadBalanceHost_Error" xml:space="preserve">
     <value>你需要先添加一个其他的开启 Pipeline 模式的主机。</value>
   </data>
-  <data name="New_LoadBalanceHost_NoHosts" xml:space="preserve">
-    <value>&lt;没有任何均衡负载主机&gt;</value>
-  </data>
   <data name="New_Output_Debug_Log" xml:space="preserve">
     <value>输出详细的日志</value>
   </data>
@@ -304,16 +301,10 @@
     <value>保存</value>
   </data>
   <data name="Notification_AutoChannelDescription" xml:space="preserve">
-    <value>Trojan Plus 自动开启和关闭VPN的通知，你可以在Trojan Plus App的设置界面更改。</value>
+    <value>显示 VPN 自动开关正在运行。</value>
   </data>
   <data name="Notification_AutoChannelName" xml:space="preserve">
-    <value>Trojan Plus 自动开启和关闭通知</value>
-  </data>
-  <data name="Notification_AutoStart" xml:space="preserve">
-    <value>Trojan Plus VPN 移动数据时自动开启</value>
-  </data>
-  <data name="Notification_AutoStop" xml:space="preserve">
-    <value>Trojan Plus VPN Wifi连接时自动关闭</value>
+    <value>自动开关</value>
   </data>
   <data name="Notification_ChannelDescription" xml:space="preserve">
     <value>Trojan Plus 能帮助你绕过GFW</value>
@@ -325,34 +316,34 @@
     <value>Trojan Plus VPN 服务正在运行</value>
   </data>
   <data name="Settings_AutoFunctionNote" xml:space="preserve">
-    <value>自动功能说明</value>
+    <value>自动开关说明</value>
   </data>
   <data name="Settings_AutoFunctionNoteDetail" xml:space="preserve">
-    <value>自动切换以一个带通知的前台服务运行，避免被系统在后台停止。</value>
+    <value>自动开关以一个带常驻通知的后台服务运行，避免被系统停止。</value>
   </data>
   <data name="Settings_AutoStartCellur" xml:space="preserve">
-    <value>移动网络自动开启</value>
+    <value>移动数据下自动开启</value>
   </data>
   <data name="Settings_AutoStartCellurDetail" xml:space="preserve">
-    <value>切换到移动数据时，使用上次准备的配置启动 VPN。</value>
+    <value>切换到移动数据时，用上次连接的主机自动开启 VPN。</value>
   </data>
   <data name="Settings_AutoStopWifi" xml:space="preserve">
-    <value>Wifi下自动关闭</value>
+    <value>Wi-Fi 下自动关闭</value>
   </data>
   <data name="Settings_AutoStopWifiAdd" xml:space="preserve">
-    <value>请添加一个Wifi</value>
+    <value>添加 Wi-Fi</value>
   </data>
   <data name="Settings_AutoStopWifiDelete" xml:space="preserve">
-    <value>你想要删除这个自动停止VPN的Wifi么？</value>
+    <value>从列表中删除这个 Wi-Fi？</value>
   </data>
   <data name="Settings_AutoStopWifiDetail" xml:space="preserve">
-    <value>连接到列表中的 Wi‑Fi 时暂停 VPN，离开后自动恢复。Android 8.1 及以上，只有获得定位权限（Android 10 及以上需选「始终允许」）且开启系统定位的应用才能读取 Wi‑Fi 名称；不想开启定位时，请改用「任意 Wi‑Fi 都暂停」。</value>
+    <value>连接到上面列出的 Wi-Fi 时关闭 VPN，离开后自动重新开启。如果无法读取 Wi-Fi 名称（见下方定位开关），连接任意 Wi-Fi 都会关闭 VPN。列表为空则不启用此功能。</value>
   </data>
   <data name="Settings_EnableAndroidNotification" xml:space="preserve">
     <value>显示通知</value>
   </data>
   <data name="Settings_EnableAndroidNotificationDetail" xml:space="preserve">
-    <value>在状态栏上面显示一个通知用于标识VPN服务正在运行中</value>
+    <value>VPN 运行时在状态栏显示通知。</value>
   </data>
   <data name="New_DebugLogLevel" xml:space="preserve">
     <value>日志级别</value>
@@ -385,7 +376,7 @@
     <value>50 MB</value>
   </data>
   <data name="Settings_NoOptions" xml:space="preserve">
-    <value>当前没有什么需要设置的</value>
+    <value>当前没有可设置的选项。</value>
   </data>
   <data name="New_DebugLogClearOnConnect" xml:space="preserve">
     <value>每次连接前清空日志</value>
@@ -456,32 +447,26 @@
   <data name="Tile_Disconnected" xml:space="preserve">
     <value>未连接</value>
   </data>
-  <data name="Settings_AutoPauseAnyWifi" xml:space="preserve">
-    <value>任意 Wi‑Fi 都暂停</value>
-  </data>
-  <data name="Settings_AutoPauseAnyWifiDetail" xml:space="preserve">
-    <value>连接任意 Wi‑Fi 时都暂停 VPN，切回移动数据时自动恢复。不需要定位权限。</value>
-  </data>
   <data name="Settings_WifiPermissions" xml:space="preserve">
-    <value>Wi‑Fi 定位权限</value>
+    <value>Wi-Fi 名称所需的定位</value>
   </data>
   <data name="Settings_WifiBackgroundLocation" xml:space="preserve">
-    <value>要在后台读取 Wi‑Fi 名称，请将定位权限设为「始终允许」。「任意 Wi‑Fi 都暂停」不需要定位。</value>
+    <value>要在后台读取 Wi-Fi 名称，请在下一个界面将定位设为「始终允许」。</value>
   </data>
   <data name="Settings_WifiUseCurrent" xml:space="preserve">
     <value>添加当前连接的网络「{0}」？</value>
   </data>
   <data name="Settings_WifiEnterManually" xml:space="preserve">
-    <value>手动输入 Wi‑Fi 名称</value>
+    <value>手动输入 Wi-Fi 名称</value>
   </data>
   <data name="Settings_WifiUseLocation" xml:space="preserve">
-    <value>使用定位读取 Wi‑Fi 名称</value>
+    <value>使用定位读取 Wi-Fi 名称</value>
   </data>
   <data name="Settings_WifiUseLocationDetail" xml:space="preserve">
-    <value>上面的 Wi‑Fi 列表需要它。Android 只把 Wi‑Fi 名称提供给定位权限为「始终允许」且已开启系统定位的应用。「任意 Wi‑Fi 都暂停」不需要。</value>
+    <value>Android 只向定位权限为「始终允许」且已开启系统定位的应用提供 Wi-Fi 名称。开启后，只在列表中的 Wi-Fi 下关闭 VPN。</value>
   </data>
   <data name="Settings_WifiEnableSystemLocation" xml:space="preserve">
-    <value>要读取 Wi‑Fi 名称，请在 Android 设置中开启系统定位。</value>
+    <value>要读取 Wi-Fi 名称，请在 Android 设置中开启系统定位。</value>
   </data>
   <data name="Settings_WifiLocationRevoke" xml:space="preserve">
     <value>要停止使用定位，请在系统设置中关闭 Trojan Plus 的定位权限。</value>
@@ -505,15 +490,15 @@
     <value>系统定位已关闭</value>
   </data>
   <data name="Notification_AutoSwitchOn" xml:space="preserve">
-    <value>自动切换已开启</value>
+    <value>自动开关已开启</value>
   </data>
   <data name="Notification_AutoPaused" xml:space="preserve">
-    <value>已在 {0} 暂停</value>
+    <value>已在 {0} 下关闭</value>
   </data>
   <data name="Notification_AutoWifi" xml:space="preserve">
-    <value>Wi‑Fi</value>
+    <value>Wi-Fi</value>
   </data>
   <data name="Notification_AutoSsidUnknown" xml:space="preserve">
-    <value>无法读取 Wi‑Fi 名称，请检查定位权限和系统定位设置。</value>
+    <value>无法读取 Wi-Fi 名称，请检查定位权限和系统定位设置。</value>
   </data>
 </root>
