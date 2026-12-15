@@ -21,13 +21,34 @@
 
 namespace TrojanPlusApp.ViewModels
 {
+    using System;
     using System.Collections.ObjectModel;
-    using Microsoft.Maui.Controls;
+    using System.Threading.Tasks;
     using TrojanPlusApp.Models;
-    using TrojanPlusApp.Views;
 
     public class HostsViewModel : BaseViewModel
     {
+        private static WeakReference<HostsViewModel>? current;
+
+        static HostsViewModel()
+        {
+            Messenger.Subscribe<bool>("Starter_OnSetStartBtnEnabled", _ =>
+            {
+                if (current?.TryGetTarget(out var model) == true)
+                {
+                    model.OnPropertyChanged(nameof(IsConnectBtnEnabled));
+                }
+            });
+
+            Messenger.Subscribe<bool>("Starter_OnVpnIsRunning", running =>
+            {
+                if (current?.TryGetTarget(out var model) == true)
+                {
+                    model.ApplyVpnStatus(running);
+                }
+            });
+        }
+
         public ObservableCollection<HostModel> Items { get; set; }
         public int CurrSelectHostIdx
         {
@@ -72,60 +93,43 @@ namespace TrojanPlusApp.ViewModels
                 ApplyVpnStatus(true);
             }
 
-            Messenger.Subscribe<HostModel>("AddItem", async (item) =>
-            {
-                var newItem = item;
-                if (newItem != null)
-                {
-                    if (DataStore.HasHost(newItem.HostName))
-                    {
-                        return;
-                    }
-                }
-
-                Items.Add(newItem!);
-
-                if (Items.Count == 1)
-                {
-                    SelectedHostItem(newItem!.HostName);
-                }
-
-                await DataStore.AddItemAsync(newItem!);
-            });
-
-            Messenger.Subscribe<HostModel>("DeleteItem", async (item) =>
-            {
-                var deleteItem = item;
-                if (deleteItem != null)
-                {
-                    if (!DataStore.HasHost(deleteItem.HostName))
-                    {
-                        return;
-                    }
-                }
-
-                Items.RemoveAll(i => i.HostName.Equals(deleteItem!.HostName));
-
-                if (deleteItem!.UI_Selected)
-                {
-                    if (Items.Count > 0)
-                    {
-                        SelectedHostItem(Items[0].HostName);
-                    }
-                }
-
-                await DataStore.DeleteItemAsync(deleteItem.HostName);
-            });
-
-            Messenger.Subscribe<bool>("Starter_OnSetStartBtnEnabled", (enable) =>
-            {
-                OnPropertyChanged("IsConnectBtnEnabled");
-            });
-
-            Messenger.Subscribe<bool>("Starter_OnVpnIsRunning", ApplyVpnStatus);
+            current = new WeakReference<HostsViewModel>(this);
         }
 
-        public async System.Threading.Tasks.Task UpdateItemAsync(string? originalName, HostModel item)
+        public async Task AddItemAsync(HostModel item)
+        {
+            if (DataStore.HasHost(item.HostName))
+            {
+                return;
+            }
+
+            Items.Add(item);
+            if (Items.Count == 1)
+            {
+                SelectedHostItem(item.HostName);
+            }
+
+            await DataStore.AddItemAsync(item);
+        }
+
+        public async Task DeleteItemAsync(string? hostName)
+        {
+            var item = FindHostByName(hostName);
+            if (item == null || !DataStore.HasHost(item.HostName))
+            {
+                return;
+            }
+
+            Items.Remove(item);
+            if (item.UI_Selected && Items.Count > 0)
+            {
+                SelectedHostItem(Items[0].HostName);
+            }
+
+            await DataStore.DeleteItemAsync(item.HostName);
+        }
+
+        public async Task UpdateItemAsync(string? originalName, HostModel item)
         {
             for (int i = 0; i < Items.Count; i++)
             {

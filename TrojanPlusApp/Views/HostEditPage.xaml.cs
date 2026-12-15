@@ -124,7 +124,7 @@ namespace TrojanPlusApp.Views
             LoadBalance.Clear();
             if (addedOrEdit)
             {
-                Messenger.Send("AddItem", Item);
+                await hostsModel.AddItemAsync(Item);
             }
             else
             {
@@ -149,7 +149,7 @@ namespace TrojanPlusApp.Views
 
             if (response)
             {
-                Messenger.Send("DeleteItem", hostsModel.FindHostByName(originalName));
+                await hostsModel.DeleteItemAsync(originalName);
                 await Navigation.PopModalAsync();
             }
         }
@@ -182,7 +182,7 @@ namespace TrojanPlusApp.Views
             newItem.LoadBalance.Clear();
             newItem.LoadBalance.AddRange(LoadBalance);
             LoadBalance.Clear();
-            Messenger.Send("AddItem", newItem);
+            await hostsModel.AddItemAsync(newItem);
             await Navigation.PopModalAsync();
         }
 
