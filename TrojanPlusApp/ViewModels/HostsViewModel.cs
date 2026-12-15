@@ -28,7 +28,6 @@ namespace TrojanPlusApp.ViewModels
 
     public class HostsViewModel : BaseViewModel
     {
-        private string? goingToRuningHostName;
         public ObservableCollection<HostModel> Items { get; set; }
         public int CurrSelectHostIdx
         {
@@ -68,7 +67,10 @@ namespace TrojanPlusApp.ViewModels
                 Items[CurrSelectHostIdx].UI_Selected = true;
             }
 
-            goingToRuningHostName = DataStore.Settings.HostRunningName;
+            if (App.Instance.IsVpnServiceRunning)
+            {
+                ApplyVpnStatus(true);
+            }
 
             Messenger.Subscribe<HostModel>("AddItem", async (item) =>
             {
@@ -120,40 +122,7 @@ namespace TrojanPlusApp.ViewModels
                 OnPropertyChanged("IsConnectBtnEnabled");
             });
 
-            Messenger.Subscribe<bool>("Starter_OnVpnIsRunning", (running) =>
-            {
-                OnPropertyChanged("ConnectBtnText");
-
-                if (running)
-                {
-                    var host = FindHostByName(goingToRuningHostName);
-                    if (host != null)
-                    {
-                        DataStore.SetHostRunningName(host.HostName);
-                        host.UI_NotRunning = false;
-                        foreach (var load in host.LoadBalance)
-                        {
-                            var h = FindHostByName(load);
-                            if (h != null)
-                            {
-                                h.UI_NotRunning = false;
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    foreach (var h in Items)
-                    {
-                        h.UI_NotRunning = true;
-                    }
-
-                    DataStore.SetHostRunningName(string.Empty);
-                }
-
-                // Export gating must observe settled host-running metadata, not previous session state.
-                OnPropertyChanged(nameof(IsConnectBtnEnabled));
-            });
+            Messenger.Subscribe<bool>("Starter_OnVpnIsRunning", ApplyVpnStatus);
         }
 
         public async System.Threading.Tasks.Task UpdateItemAsync(string? originalName, HostModel item)
@@ -192,9 +161,19 @@ namespace TrojanPlusApp.ViewModels
             return Items.FindOrNull(i => i.HostName.Equals(hostName));
         }
 
-        public void SetHostGoingToRun(string? hostName)
+        private void ApplyVpnStatus(bool running)
         {
-            goingToRuningHostName = hostName;
+            var host = running ? FindHostByName(DataStore.Settings.PreparedHostName ?? DataStore.Settings.HostRunningName) : null;
+            foreach (var item in Items)
+            {
+                item.UI_NotRunning = host == null || (item != host && !host.LoadBalance.Contains(item.HostName));
+            }
+
+            DataStore.SetHostRunningName(host?.HostName ?? string.Empty);
+            OnPropertyChanged(nameof(ConnectBtnText));
+
+            // Export gating must observe settled host-running metadata, not previous session state.
+            OnPropertyChanged(nameof(IsConnectBtnEnabled));
         }
     }
 }

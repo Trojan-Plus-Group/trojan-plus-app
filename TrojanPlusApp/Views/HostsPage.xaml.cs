@@ -63,6 +63,13 @@ namespace TrojanPlusApp.Views
 
         public async void OnConnectBtnClicked(object sender, EventArgs e)
         {
+            if (App.Instance.IsVpnServiceRunning)
+            {
+                App.Instance.Start(viewModel.DataStore.Settings);
+                viewModel.IsConnectBtnEnabled = false;
+                return;
+            }
+
             var host = viewModel.CurretSelectHost;
             if (host == null)
             {
@@ -105,6 +112,8 @@ namespace TrojanPlusApp.Views
 
                 string configContent = host.PrepareConfig(viewModel);
                 File.WriteAllText(App.Instance.ConfigPath, configContent);
+                viewModel.DataStore.Settings.PreparedHostName = host.HostName;
+                await viewModel.DataStore.StoreToFile();
                 if (isAndroid)
                 {
                     // Private session metadata; a failed write must prevent startup.
@@ -117,7 +126,6 @@ namespace TrojanPlusApp.Views
                 App.Instance.Start(viewModel.DataStore.Settings);
 
                 viewModel.IsConnectBtnEnabled = false;
-                viewModel.SetHostGoingToRun(host.HostName);
             }
             catch (Exception)
             {

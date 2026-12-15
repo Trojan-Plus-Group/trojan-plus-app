@@ -121,6 +121,11 @@ namespace TrojanPlusApp.Services
                         {
                             Settings.HostRunningName = item.HostName;
                         }
+
+                        if (Settings.PreparedHostName == originalName)
+                        {
+                            Settings.PreparedHostName = item.HostName;
+                        }
                     }
 
                     break;
@@ -140,6 +145,16 @@ namespace TrojanPlusApp.Services
             foreach (var h in items)
             {
                 h.LoadBalance.Remove(oldItem!.HostName);
+            }
+
+            if (Settings.PreparedHostName == id)
+            {
+                Settings.PreparedHostName = null;
+            }
+
+            if (Settings.HostRunningName == id)
+            {
+                Settings.HostRunningName = null;
             }
 
             await StoreToFile();

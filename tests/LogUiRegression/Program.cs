@@ -248,6 +248,14 @@ try
     hostsPage.OnConnectBtnClicked(hostsPage, EventArgs.Empty);
     Check(File.ReadAllText(metadata) == "", "Disabled logging must revoke opt-in");
     Check(App.Instance.Starts == ++starts, "Disabled logging still starts VPN");
+    Check(hosts.DataStore.Settings.PreparedHostName == "fixture-b", "Prepared host must be tracked without debug logging");
+    App.Instance.IsVpnServiceRunning = true;
+    selected.HostName = "other-selection";
+    selected.Prepare = () => throw new InvalidOperationException("Disconnect must not prepare config");
+    hostsPage.OnConnectBtnClicked(hostsPage, EventArgs.Empty);
+    Check(App.Instance.Starts == ++starts && hosts.DataStore.Settings.PreparedHostName == "fixture-b",
+        "Disconnect must leave the prepared host unchanged even after selecting another host");
+    App.Instance.IsVpnServiceRunning = false;
     File.WriteAllText(metadata, "stale-host");
     selected.Prepare = () => throw new IOException("test-only preparation failure");
     hostsPage.OnConnectBtnClicked(hostsPage, EventArgs.Empty);

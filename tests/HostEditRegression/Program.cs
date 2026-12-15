@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Run: dotnet run --project tests/HostEditRegression/HostEditRegression.csproj
 
+using TrojanPlusApp;
 using TrojanPlusApp.Models;
 using TrojanPlusApp.Resx;
 using TrojanPlusApp.Services;
@@ -274,6 +275,7 @@ Check(edited.UI_Selected && !edited.UI_NotRunning, "Save must preserve selected/
 Check(ReferenceEquals(viewModel.Items[0], first) && ReferenceEquals(viewModel.Items[2], dependent),
     "Save must preserve other items and order");
 
+store.Settings.PreparedHostName = "original";
 var renamed = edited.Duplicate("renamed");
 renamed.EnablePipeline = true;
 await viewModel.UpdateItemAsync("original", renamed);
@@ -299,6 +301,37 @@ Check(reloaded.Settings.HostRunningName == "renamed" && reloaded.Settings.HostSe
     "Persistence must preserve renamed running name and selection index");
 Check(!restored[1].UI_Selected && restored[1].UI_NotRunning,
     "UI flags must not persist");
+
+// Exercise external start without invoking CONNECT in this session.
+const string preparedHost = "renamed";
+Check(reloaded.Settings.PreparedHostName == preparedHost, "Rename must persist the updated prepared name");
+store.SetHostRunningName(null);
+var externalStart = new HostsViewModel();
+externalStart.SelectedHostItem("dependent");
+void CheckRunningHosts(HostsViewModel model)
+{
+    Check(!model.FindHostByName(preparedHost)!.UI_NotRunning && !model.FindHostByName("first")!.UI_NotRunning &&
+        model.FindHostByName("dependent")!.UI_NotRunning, "External start must lock the prepared host and its load-balance member only");
+}
+
+App.Instance.IsVpnServiceRunning = true;
+Messenger.Send("Starter_OnVpnIsRunning", true);
+CheckRunningHosts(externalStart);
+Check(store.Settings.HostRunningName == preparedHost, "Running name must match prepared config, not selected host");
+foreach (var host in externalStart.Items)
+{
+    host.UI_NotRunning = true;
+}
+
+CheckRunningHosts(new HostsViewModel());
+App.Instance.IsVpnServiceRunning = false;
+Messenger.Send("Starter_OnVpnIsRunning", false);
+Check(externalStart.Items.All(h => h.UI_NotRunning) && string.IsNullOrEmpty(store.Settings.HostRunningName),
+    "Stopping VPN must make all hosts editable");
+Check(new DataStore().Settings.PreparedHostName == preparedHost, "Stop must keep the prepared name");
+await store.DeleteItemAsync(preparedHost);
+Check(new DataStore().Settings.PreparedHostName == null, "Delete must clear the prepared name");
+Console.WriteLine("PASS: external VPN start, late host list construction, VPN stop and prepared name persistence.");
 
 foreach (var pipeline in new[] { false, true })
 {

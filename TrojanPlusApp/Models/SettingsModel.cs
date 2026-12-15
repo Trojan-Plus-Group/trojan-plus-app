@@ -27,6 +27,7 @@ namespace TrojanPlusApp.Models
     {
         public int HostSelectedIdx { get; set; }
         public string? HostRunningName { get; set; }
+        public string? PreparedHostName { get; set; }
 
         public bool EnableAndroidNotification { get; set; } = true;
         public bool AutoStartCellur { get; set; }
