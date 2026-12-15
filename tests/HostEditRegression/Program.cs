@@ -323,15 +323,35 @@ foreach (var host in externalStart.Items)
     host.UI_NotRunning = true;
 }
 
-CheckRunningHosts(new HostsViewModel());
+var newest = new HostsViewModel();
+CheckRunningHosts(newest);
+var added = Host("after-recreate");
+await newest.AddItemAsync(added);
+Check(newest.FindHostByName(added.HostName) == added && externalStart.FindHostByName(added.HostName) == null &&
+    new DataStore().HasHost(added.HostName), "Add after recreation must update only the newest list and persist");
+await newest.DeleteItemAsync(added.HostName);
+Check(newest.FindHostByName(added.HostName) == null && !new DataStore().HasHost(added.HostName),
+    "Delete after recreation must update the newest list and persist");
+
+var oldNotifications = new List<string?>();
+var newNotifications = new List<string?>();
+externalStart.PropertyChanged += (_, args) => oldNotifications.Add(args.PropertyName);
+newest.PropertyChanged += (_, args) => newNotifications.Add(args.PropertyName);
+Messenger.Send("Starter_OnSetStartBtnEnabled", true);
+Check(oldNotifications.Count == 0 && newNotifications.SequenceEqual(new[] { nameof(HostsViewModel.IsConnectBtnEnabled) }),
+    "Only the newest host list must receive start button updates");
+newNotifications.Clear();
 App.Instance.IsVpnServiceRunning = false;
 Messenger.Send("Starter_OnVpnIsRunning", false);
-Check(externalStart.Items.All(h => h.UI_NotRunning) && string.IsNullOrEmpty(store.Settings.HostRunningName),
-    "Stopping VPN must make all hosts editable");
+Check(newest.Items.All(h => h.UI_NotRunning) && string.IsNullOrEmpty(store.Settings.HostRunningName),
+    "Stopping VPN must make all hosts in the newest list editable");
+Check(oldNotifications.Count == 0 && newNotifications.SequenceEqual(new[]
+    { nameof(HostsViewModel.ConnectBtnText), nameof(HostsViewModel.IsConnectBtnEnabled) }),
+    "Only the newest host list must receive VPN status updates");
 Check(new DataStore().Settings.PreparedHostName == preparedHost, "Stop must keep the prepared name");
 await store.DeleteItemAsync(preparedHost);
 Check(new DataStore().Settings.PreparedHostName == null, "Delete must clear the prepared name");
-Console.WriteLine("PASS: external VPN start, late host list construction, VPN stop and prepared name persistence.");
+Console.WriteLine("PASS: recreated host list add/delete and VPN notifications, external VPN start, VPN stop and prepared name persistence.");
 
 foreach (var pipeline in new[] { false, true })
 {

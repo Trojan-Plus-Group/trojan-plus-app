@@ -72,7 +72,6 @@ namespace TrojanPlusApp
         public bool IsVpnServiceRunning { get; set; }
         public bool IsStartBtnEnabled { get; set; } = true;
     }
-    public static class Messenger { public static void Send(string topic, object? item) { } }
 }
 namespace TrojanPlusApp.Models
 {
@@ -116,6 +115,8 @@ namespace TrojanPlusApp.ViewModels
         public bool IsConnectBtnEnabled { get; set; }
         public void SelectedHostItem(string name) { }
         public List<Models.HostModel> Items { get; } = new();
+        public Task AddItemAsync(Models.HostModel item) => Task.CompletedTask;
+        public Task DeleteItemAsync(string? name) => Task.CompletedTask;
         public Task UpdateItemAsync(string? name, Models.HostModel item) => Task.CompletedTask;
         public Models.HostModel? FindHostByName(string? name) => null;
     }
