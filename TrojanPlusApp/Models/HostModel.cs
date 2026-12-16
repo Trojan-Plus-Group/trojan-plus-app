@@ -23,7 +23,9 @@ namespace TrojanPlusApp.Models
 {
     using System.Collections.Generic;
     using System.IO;
+    using System.Net;
     using System.Text;
+    using System.Text.RegularExpressions;
     using Microsoft.Maui.Controls;
     using Newtonsoft.Json;
     using TrojanPlusApp.Behaviors;
@@ -54,6 +56,8 @@ namespace TrojanPlusApp.Models
         public bool PreferIPv6 { get; set; } = false;
         public string Password { get; set; } = string.Empty;
         public bool SSLVerify { get; set; } = true;
+        public bool UseCustomSNI { get; set; } = false;
+        public string CustomSNI { get; set; } = string.Empty;
         public RouteType Route { get; set; } = RouteType.Route_all;
         public bool EnableTunIPv6 { get; set; } = true;
         public string UpStreamNS { get; set; } = "114.114.114.114";
@@ -285,6 +289,15 @@ namespace TrojanPlusApp.Models
                 && IPAddressValidation.IsValid(GFWUpStreamNS);
         }
 
+        public bool IsCustomSNIValid()
+        {
+            var sni = CustomSNI?.Trim() ?? string.Empty;
+            return !UseCustomSNI
+                || (sni.IndexOfAny(['[', ']', '%']) < 0 && IPAddress.TryParse(sni, out _))
+                || (sni.TrimEnd('.').Length <= 253
+                    && Regex.IsMatch(sni, @"\A[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.?\z"));
+        }
+
         private static readonly string ConfigTemplate = "{\n" +
         "    \"run_type\": \"${run_type}\",\n" +
         "    \"local_addr\": \"0.0.0.0\",\n" +
@@ -306,7 +319,7 @@ namespace TrojanPlusApp.Models
         "        \"fingerprint\": \"chrome\",\n" +
         "        \"cipher\": \"\",\n" +
         "        \"cipher_tls13\": \"\",\n" +
-        "        \"sni\": \"${ssl.sni}\",\n" +
+        "        \"sni\": ${ssl.sni},\n" +
         "        \"alpn\": [\n" +
         "            \"h2\",\n" +
         "            \"http/1.1\"\n" +
@@ -401,7 +414,6 @@ namespace TrojanPlusApp.Models
             config = config.Replace("${ssl.verify}", SSLVerify.ToLowerString());
             config = config.Replace("${ssl.verify_hostname}", SSLVerify.ToLowerString());
             config = config.Replace("${ssl.ssl_shutdown_wait_time}", "3");
-            config = config.Replace("${ssl.sni}", HostAddress);
             config = config.Replace("${ssl.cert}", cert_path);
 
             config = config.Replace("${tcp.fast_open}", EnableTCPFastOpen ? "true" : "false");
@@ -473,7 +485,9 @@ namespace TrojanPlusApp.Models
             config = config.Replace("${route.proxy_ips}", proxy_ips_path);
             config = config.Replace("${route.white_ips}", white_ips_path);
 
-            return config;
+            var customSni = CustomSNI?.Trim();
+            var sni = UseCustomSNI && !string.IsNullOrEmpty(customSni) ? customSni : HostAddress;
+            return config.Replace("${ssl.sni}", JsonConvert.ToString(sni));
         }
 
         private static void WriteIfDifferent(string path, string content)

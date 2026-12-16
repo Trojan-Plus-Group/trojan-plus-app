@@ -89,6 +89,8 @@ namespace TrojanPlusApp.Models
         public HostModel Duplicate(string? name) => new() { HostName = name ?? HostName, EnableDebugLog = EnableDebugLog, DebugLogSizeMB = DebugLogSizeMB, DebugLogClearOnConnect = DebugLogClearOnConnect, LoadBalance = new(LoadBalance) };
         public Func<string> Prepare { get; set; } = () => "{}";
         public string PrepareConfig(ViewModels.HostsViewModel model) => Prepare();
+        public bool UI_NotRunning { get; set; } = true;
+        public bool IsCustomSNIValid() => true;
         public bool IsValid() => true;
     }
 }
@@ -144,6 +146,7 @@ namespace TrojanPlusApp.Resx
             Hosts_LoadBalanceNodeError = nameof(Hosts_LoadBalanceNodeError);
         public const string New_AddHostTitle = nameof(New_AddHostTitle), New_EditHostTitle = nameof(New_EditHostTitle),
             New_QuicTxUdpPayloadInvalid = nameof(New_QuicTxUdpPayloadInvalid),
+            New_HostCustomSNIInvalid = nameof(New_HostCustomSNIInvalid),
             New_DebugLogPrivacyTitle = nameof(New_DebugLogPrivacyTitle), New_DebugLogPrivacyWarning = nameof(New_DebugLogPrivacyWarning),
             New_ShareDebugLog = nameof(New_ShareDebugLog), New_CopyDebugLog = nameof(New_CopyDebugLog),
             Common_Cancel = nameof(Common_Cancel), Common_ErrorTitle = nameof(Common_ErrorTitle), Common_OK = nameof(Common_OK),

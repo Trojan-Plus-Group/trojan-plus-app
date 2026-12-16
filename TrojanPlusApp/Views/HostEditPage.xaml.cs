@@ -81,8 +81,15 @@ namespace TrojanPlusApp.Views
 
         public bool IsDebugLogSettingsEnabled => IsProxyStopped();
 
+        public bool IsHostEditable => hostsModel.FindHostByName(originalName)?.UI_NotRunning != false;
+
         public async void Save_Clicked(object sender, EventArgs e)
         {
+            if (!IsHostEditable)
+            {
+                return;
+            }
+
             if (string.IsNullOrEmpty(Item.HostName))
             {
                 await DisplayAlertAsync(
@@ -107,6 +114,11 @@ namespace TrojanPlusApp.Views
                         Resx.TextResource.Common_ErrorTitle,
                         string.Format(Resx.TextResource.New_ErrorAttributes, Item.HostName),
                         Resx.TextResource.Common_OK);
+                return;
+            }
+
+            if (!await ValidateCustomSniAsync())
+            {
                 return;
             }
 
@@ -175,6 +187,11 @@ namespace TrojanPlusApp.Views
                     string.Format(Resx.TextResource.New_HostHasBeenAdded, name),
                     Resx.TextResource.Common_OK);
 
+                return;
+            }
+
+            if (!await ValidateCustomSniAsync())
+            {
                 return;
             }
 
@@ -261,6 +278,20 @@ namespace TrojanPlusApp.Views
             base.OnDisappearing();
         }
 
+        private async Task<bool> ValidateCustomSniAsync()
+        {
+            if (Item.IsCustomSNIValid())
+            {
+                return true;
+            }
+
+            await DisplayAlertAsync(
+                Resx.TextResource.Common_ErrorTitle,
+                Resx.TextResource.New_HostCustomSNIInvalid,
+                Resx.TextResource.Common_OK);
+            return false;
+        }
+
         private bool IsProxyStopped()
         {
             return !App.Instance.IsVpnServiceRunning && App.Instance.IsStartBtnEnabled
@@ -282,6 +313,7 @@ namespace TrojanPlusApp.Views
 
         private void RefreshDebugLogActions()
         {
+            OnPropertyChanged(nameof(IsHostEditable));
             OnPropertyChanged(nameof(CanExportDebugLog));
             OnPropertyChanged(nameof(IsDebugLogExportEnabled));
             OnPropertyChanged(nameof(IsDebugLogSettingsEnabled));

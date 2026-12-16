@@ -249,11 +249,23 @@
   <data name="New_HostPortTitle" xml:space="preserve">
     <value>远程主机端口：</value>
   </data>
+  <data name="New_HostCustomSNI" xml:space="preserve">
+    <value>自定义 SNI</value>
+  </data>
+  <data name="New_HostCustomSNIDetail" xml:space="preserve">
+    <value>服务器地址和证书上的域名不一致时使用。例如，通过端口转发服务器 aaa.com 连接到证书域名为 bbb.com 的服务器时，服务器地址填 aaa.com，这里填 bbb.com。开启“验证主机域名”后，证书将按这里填写的域名校验，无需关闭验证。SNI 在握手中以明文发送。</value>
+  </data>
+  <data name="New_HostCustomSNIHolder" xml:space="preserve">
+    <value>bbb.com</value>
+  </data>
+  <data name="New_HostCustomSNIInvalid" xml:space="preserve">
+    <value>请输入有效的主机名或 IP 地址，不要包含协议、路径或端口。</value>
+  </data>
   <data name="New_HostSSLVerify" xml:space="preserve">
     <value>验证主机域名</value>
   </data>
   <data name="New_HostSSLVerifyDetail" xml:space="preserve">
-    <value>注意：是否验证主机域名的证书。如果你想穿越真正的GFW，请确保勾选上这个选项，并且使用域名而不是IP地址填写主机地址。</value>
+    <value>请保持开启，以按服务器地址或自定义 SNI 验证服务器证书。</value>
   </data>
   <data name="New_LoadBalanceDelHostAsk" xml:space="preserve">
     <value>你想删除 '{0}' 均衡负载主机么?</value>
