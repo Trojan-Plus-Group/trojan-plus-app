@@ -6,6 +6,9 @@
 		<color android:color="#1C1C1C" />
 	</item>
 	<item>
-		<bitmap android:src="@drawable/trojan_plus_logo_dark" android:tileMode="disabled" />
+		<bitmap
+			android:src="@drawable/trojan_plus_logo_dark"
+			android:tileMode="disabled"
+			android:gravity=""/>
 	</item>
 </layer-list>
