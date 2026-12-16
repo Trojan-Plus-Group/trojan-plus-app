@@ -15,13 +15,18 @@
 		<ScrollView>
 			<StackLayout Spacing="10" Padding="10">
 
-				<!-- iOS Platform Note -->
-				<Label Text="{x:Static resources:TextResource.Settings_NoOptions}"
-					   HorizontalOptions="Center"
-					   VerticalOptions="Center"
-					   FontSize="Medium"
-					   Margin="0,20,0,0"
-					   IsVisible="{OnPlatform iOS=True, Default=False}" />
+				<Grid ColumnDefinitions="*,*">
+					<Label Text="{x:Static resources:TextResource.Settings_Theme}" VerticalOptions="Center" FontSize="Medium" />
+					<Picker x:Name="ThemePicker" Grid.Column="1" Title="{x:Static resources:TextResource.Settings_Theme}">
+						<Picker.ItemsSource>
+							<x:Array Type="{x:Type x:String}">
+								<x:Static Member="resources:TextResource.Settings_ThemeSystem" />
+								<x:Static Member="resources:TextResource.Settings_ThemeLight" />
+								<x:Static Member="resources:TextResource.Settings_ThemeDark" />
+							</x:Array>
+						</Picker.ItemsSource>
+					</Picker>
+				</Grid>
 
 				<!-- Enabling Android Notification  -->
 				<Grid Margin="0,10,0,0" IsVisible="{OnPlatform Android=True, Default=False}">
@@ -42,7 +47,7 @@
 				<StackLayout IsVisible="{OnPlatform Android=True, Default=False}">
 
 					<!-- Enabling Auto Start Cellur -->
-					<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+					<BoxView Color="Gray" HeightRequest="1"/>
 					<Grid Margin="0,10,0,0" IsVisible="{OnPlatform Android=True, Default=False}">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="0.5*" />
@@ -60,11 +65,11 @@
 					   Text="{x:Static resources:TextResource.Settings_AutoStartCellurDetail}" FontSize="Small" />
 
 					<!-- Wi-Fi list -->
-					<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+					<BoxView Color="Gray" HeightRequest="1"/>
 					<StackLayout Orientation="Vertical" HorizontalOptions="FillAndExpand" IsVisible="{OnPlatform Android=True, Default=False}" >
 						<StackLayout Orientation="Horizontal" HorizontalOptions="FillAndExpand" HeightRequest="40">
 							<Label Text="{x:Static resources:TextResource.Settings_AutoStopWifi}" HorizontalOptions="Start" VerticalOptions="Center"  FontSize="Medium" />
-							<ImageButton Source="icon_add.png" HeightRequest="30" BackgroundColor="Transparent"
+							<ImageButton Source="{AppThemeBinding Light=icon_add.png, Dark=icon_add_dark.png}" HeightRequest="30" BackgroundColor="Transparent"
 										 HorizontalOptions="EndAndExpand" WidthRequest="44" VerticalOptions="Center" Clicked="OnAddWifiClicked"
 										 SemanticProperties.Description="{x:Static resources:TextResource.Settings_AutoStopWifiAdd}" />
 						</StackLayout>
@@ -78,7 +83,7 @@
 							<BindableLayout.ItemTemplate>
 								<DataTemplate x:DataType="x:String">
 									<StackLayout Margin="10,0,0,0" Orientation="Horizontal" HorizontalOptions="FillAndExpand">
-										<ImageButton Margin="0,0,10,0" Source="icon_delete.png" HeightRequest="30" BackgroundColor="Transparent"
+										<ImageButton Margin="0,0,10,0" Source="{AppThemeBinding Light=icon_delete.png, Dark=icon_delete_dark.png}" HeightRequest="30" BackgroundColor="Transparent"
 										 HorizontalOptions="Start" WidthRequest="44" VerticalOptions="Center" Clicked="OnDeleteWifiClicked"
 										 SemanticProperties.Description="{Binding .}" />
 										<Label Text="{Binding .}" VerticalOptions="Center"  FontSize="Small" />
@@ -97,7 +102,7 @@
 					</StackLayout>
 
 					<!-- Note about auto-function -->
-					<BoxView Color="Gray" WidthRequest="1" HeightRequest="1" IsVisible="{OnPlatform Android=True, Default=False}" />
+					<BoxView Color="Gray" HeightRequest="1" IsVisible="{OnPlatform Android=True, Default=False}" />
 					<Label Text="{x:Static resources:TextResource.Settings_AutoFunctionNote}" HorizontalOptions="Start" VerticalOptions="Center"  FontSize="Medium" IsVisible="{OnPlatform Android=True, Default=False}" />
 					<Label Text="{x:Static resources:TextResource.Settings_AutoFunctionNoteDetail}" FontSize="Small" IsVisible="{OnPlatform Android=True, Default=False}" />
 

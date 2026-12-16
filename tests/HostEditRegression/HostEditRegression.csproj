@@ -8,6 +8,7 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.1" Aliases="MauiEssentials" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <Compile Include="../../TrojanPlusApp/Models/HostModel.cs" Link="HostModel.cs" />
     <Compile Include="../../TrojanPlusApp/Models/NotificationModel.cs" Link="NotificationModel.cs" />

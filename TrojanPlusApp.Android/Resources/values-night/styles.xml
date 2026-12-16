@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Trojan Plus Group Authors.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+	<color name="control_primary">#FF80AB</color>
+	<color name="ListViewSelected">#505050</color>
+	<color name="ListViewHighlighted">#606060</color>
+</resources>

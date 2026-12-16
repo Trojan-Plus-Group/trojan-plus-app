@@ -48,15 +48,7 @@ namespace TrojanPlusApp.Services
                 items = new List<HostModel>();
             }
 
-            var settingsJson = Preferences.Get(SettingsKey, string.Empty);
-            if (!string.IsNullOrEmpty(settingsJson))
-            {
-                Settings = JsonConvert.DeserializeObject<SettingsModel>(settingsJson) ?? new SettingsModel();
-            }
-            else
-            {
-                Settings = new SettingsModel();
-            }
+            Settings = LoadSettings();
 
             // Only call SettingsChanged if Starter is initialized
             if (App.Instance.Starter != null)
@@ -64,6 +56,9 @@ namespace TrojanPlusApp.Services
                 App.Instance.Starter.SettingsChanged(Settings);
             }
         }
+
+        public static SettingsModel LoadSettings() =>
+            JsonConvert.DeserializeObject<SettingsModel>(Preferences.Get(SettingsKey, string.Empty)) ?? new SettingsModel();
 
         public void FillHosts(IList<HostModel> list)
         {

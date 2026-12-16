@@ -22,9 +22,26 @@
 namespace TrojanPlusApp.Models
 {
     using System.Collections.ObjectModel;
+    using Microsoft.Maui.ApplicationModel;
+
+    public enum ThemePreference
+    {
+        FollowSystem = 0,
+        Light = 1,
+        Dark = 2,
+    }
 
     public class SettingsModel : NotificationModel
     {
+        public ThemePreference Theme { get; set; }
+
+        public AppTheme GetAppTheme() => Theme switch
+        {
+            ThemePreference.Light => AppTheme.Light,
+            ThemePreference.Dark => AppTheme.Dark,
+            _ => AppTheme.Unspecified,
+        };
+
         public int HostSelectedIdx { get; set; }
         public string? HostRunningName { get; set; }
         public string? PreparedHostName { get; set; }

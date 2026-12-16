@@ -513,4 +513,16 @@
   <data name="Notification_AutoSsidUnknown" xml:space="preserve">
     <value>无法读取 Wi-Fi 名称，请检查定位权限和系统定位设置。</value>
   </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Settings_ThemeSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Settings_ThemeLight" xml:space="preserve">
+    <value>亮色</value>
+  </data>
+  <data name="Settings_ThemeDark" xml:space="preserve">
+    <value>暗色</value>
+  </data>
 </root>

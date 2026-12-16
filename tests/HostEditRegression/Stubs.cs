@@ -1,7 +1,11 @@
 // Copyright (C) 2026 The Trojan Plus Group Authors.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+extern alias MauiEssentials;
+global using AppTheme = MauiEssentials::Microsoft.Maui.ApplicationModel.AppTheme;
+
 // ponytail: headless edit/persistence checks only; use device tests for MAUI and native storage.
+namespace Microsoft.Maui.ApplicationModel { }
 namespace Microsoft.Maui.Controls { }
 namespace TrojanPlusApp.Views { }
 

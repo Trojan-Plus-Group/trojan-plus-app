@@ -32,7 +32,6 @@ namespace TrojanPlusApp.Droid
     using Android.Util;
     using AndroidX.Core.View;
     using Microsoft.Maui.Storage;
-    using Newtonsoft.Json;
     using TrojanPlusApp.Models;
     using TrojanPlusApp.Services;
 
@@ -90,6 +89,7 @@ namespace TrojanPlusApp.Droid
 
             public void SettingsChanged(SettingsModel settings)
             {
+                activity.ApplyNativeTheme(settings.Theme);
                 if (activity.visible)
                 {
                     activity.UpdateAutoSwitch(settings);
@@ -108,6 +108,7 @@ namespace TrojanPlusApp.Droid
         private TrojanPlusStarter starter;
         private TaskCompletionSource<bool> backgroundLocationRequest;
         private bool visible;
+        private ThemePreference? appliedTheme;
 
         public override void OnRequestPermissionsResult(
             int requestCode,
@@ -125,14 +126,11 @@ namespace TrojanPlusApp.Droid
             }
         }
 
-        internal static SettingsModel LoadSettings()
-        {
-            return JsonConvert.DeserializeObject<SettingsModel>(Preferences.Get(DataStore.SettingsKey, string.Empty))
-                ?? new SettingsModel();
-        }
+        internal static SettingsModel LoadSettings() => DataStore.LoadSettings();
 
         protected override void OnCreate(Bundle savedInstanceState)
         {
+            ApplyNativeTheme(LoadSettings().Theme);
             base.OnCreate(savedInstanceState);
 
             const string migration = "CancelledLegacyAutoJob";
@@ -202,6 +200,27 @@ namespace TrojanPlusApp.Droid
             visible = false;
             starter.Unbind();
             base.OnStop();
+        }
+
+        private void ApplyNativeTheme(ThemePreference theme)
+        {
+            if (!System.OperatingSystem.IsAndroidVersionAtLeast(31) || appliedTheme == theme)
+            {
+                return;
+            }
+
+            appliedTheme = theme;
+
+            // MAUI sets AppCompat's activity mode. Set Android's app-level mode as well so
+            // system configuration changes and starting windows respect the same override.
+            var manager = (UiModeManager)GetSystemService(UiModeService);
+            var mode = theme switch
+            {
+                ThemePreference.Light => UiNightMode.No,
+                ThemePreference.Dark => UiNightMode.Yes,
+                _ => UiNightMode.Auto,
+            };
+            manager.SetApplicationNightMode((int)mode);
         }
 
         private Task<bool> RequestBackgroundLocationAsync()

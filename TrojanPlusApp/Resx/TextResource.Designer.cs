@@ -1184,6 +1184,14 @@ namespace TrojanPlusApp.Resx {
             }
         }
 
+        public static string Settings_Theme => ResourceManager.GetString("Settings_Theme", resourceCulture);
+
+        public static string Settings_ThemeSystem => ResourceManager.GetString("Settings_ThemeSystem", resourceCulture);
+
+        public static string Settings_ThemeLight => ResourceManager.GetString("Settings_ThemeLight", resourceCulture);
+
+        public static string Settings_ThemeDark => ResourceManager.GetString("Settings_ThemeDark", resourceCulture);
+
         public static string Notification_AutoSsidUnknown {
             get {
                 return ResourceManager.GetString("Notification_AutoSsidUnknown", resourceCulture);

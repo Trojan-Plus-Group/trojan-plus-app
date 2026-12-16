@@ -6,6 +6,7 @@ using TrojanPlusApp;
 using TrojanPlusApp.Models;
 using TrojanPlusApp.Resx;
 using TrojanPlusApp.Services;
+using Microsoft.Maui.Storage;
 using TrojanPlusApp.ViewModels;
 
 static void Check(bool condition, string message)
@@ -22,6 +23,28 @@ static HostModel Host(string name) => new()
     HostAddress = "example.com",
     Password = "test-only",
 };
+
+Check(new SettingsModel().Theme == ThemePreference.FollowSystem, "New settings must follow system");
+Preferences.Set(DataStore.SettingsKey, "{\"EnableAndroidNotification\":false}");
+var themeStore = new DataStore();
+Check(themeStore.Settings.Theme == ThemePreference.FollowSystem && !themeStore.Settings.EnableAndroidNotification,
+    "Old settings must follow system and keep saved options");
+foreach (var (preference, theme) in new[]
+{
+    (ThemePreference.Light, AppTheme.Light),
+    (ThemePreference.Dark, AppTheme.Dark),
+    (ThemePreference.FollowSystem, AppTheme.Unspecified),
+    ((ThemePreference)99, AppTheme.Unspecified),
+})
+{
+    themeStore.Settings.Theme = preference;
+    await themeStore.StoreToFile();
+    var savedSettings = DataStore.LoadSettings();
+    Check(savedSettings.Theme == preference && savedSettings.GetAppTheme() == theme, $"Save/load or mapping failed for {preference}");
+}
+
+Preferences.Set(DataStore.SettingsKey, string.Empty);
+Console.WriteLine("PASS: theme defaults, save/load, AppTheme mapping and unknown value fallback.");
 
 // Reflection keeps pre-feature checks runnable against production sources.
 var clearProperty = typeof(HostModel).GetProperty("DebugLogClearOnConnect");
@@ -445,8 +468,8 @@ foreach (var pipeline in new[] { false, true })
 }
 
 // Persisted JSON null must fall back to usable empty hosts and default settings.
-Microsoft.Maui.Storage.Preferences.Set(DataStore.HostsKey, "null");
-Microsoft.Maui.Storage.Preferences.Set(DataStore.SettingsKey, "null");
+Preferences.Set(DataStore.HostsKey, "null");
+Preferences.Set(DataStore.SettingsKey, "null");
 var nullStore = new DataStore();
 var nullHosts = new List<HostModel>();
 nullStore.FillHosts(nullHosts);
@@ -455,8 +478,8 @@ Check(nullHosts.Count == 0 && nullStore.Settings.EnableAndroidNotification,
 await nullStore.AddItemAsync(Host("fallback"));
 Check(nullStore.HasHost("fallback"), "Fallback host collection must accept new hosts");
 
-Microsoft.Maui.Storage.Preferences.Set(DataStore.HostsKey, "[]");
-Microsoft.Maui.Storage.Preferences.Set(DataStore.SettingsKey, "{}");
+Preferences.Set(DataStore.HostsKey, "[]");
+Preferences.Set(DataStore.SettingsKey, "{}");
 var emptyStore = new DataStore();
 Check(await emptyStore.DeleteItemAsync("missing"), "Missing delete on empty store must remain successful");
 await emptyStore.AddItemAsync(Host("remaining"));
