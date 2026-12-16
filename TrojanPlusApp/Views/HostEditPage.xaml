@@ -101,7 +101,7 @@
 					   SemanticProperties.Description="{x:Static resources:TextResource.New_HostCustomSNI}" />
 
 				<!-- Enabling Pipeline  -->
-				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+				<BoxView Color="Gray" HeightRequest="1"/>
 				<Grid Margin="0,10,0,0">
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="Auto" />
@@ -119,10 +119,10 @@
 				<!-- LoadBalance Hosts -->
 				<StackLayout Orientation="Vertical" HorizontalOptions="FillAndExpand" 
 							 IsVisible="{Binding Source={x:Reference Switch_EnablingPipeline}, Path=IsToggled, Mode=OneWay, x:DataType=Switch}" >
-					<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+					<BoxView Color="Gray" HeightRequest="1"/>
 					<StackLayout Orientation="Horizontal" HorizontalOptions="FillAndExpand" HeightRequest="40">
 						<Label Text="{x:Static resources:TextResource.New_LoadBalanceHost}" HorizontalOptions="Start" VerticalOptions="Center"  FontSize="Medium" />
-						<ImageButton Source="icon_add.png" HeightRequest="30" BackgroundColor="Transparent"
+						<ImageButton Source="{AppThemeBinding Light=icon_add.png, Dark=icon_add_dark.png}" HeightRequest="30" BackgroundColor="Transparent"
 										 HorizontalOptions="EndAndExpand" WidthRequest="30" VerticalOptions="Center" Clicked="OnAddLoadbalanceClicked" />
 					</StackLayout>
 					<StackLayout Orientation="Vertical" BindableLayout.ItemsSource="{Binding LoadBalance}">
@@ -135,7 +135,7 @@
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="x:String">
 								<StackLayout Margin="10,0,0,0" Orientation="Horizontal" HorizontalOptions="FillAndExpand">
-									<ImageButton Margin="0,0,10,0" Source="icon_delete.png" HeightRequest="30" BackgroundColor="Transparent"
+									<ImageButton Margin="0,0,10,0" Source="{AppThemeBinding Light=icon_delete.png, Dark=icon_delete_dark.png}" HeightRequest="30" BackgroundColor="Transparent"
 										 HorizontalOptions="Start" WidthRequest="30" VerticalOptions="Center" Clicked="OnDeleteLoadbalanceClicked" />
 									<Label Text="{Binding .}" VerticalOptions="Center"  FontSize="Small" />
 								</StackLayout>
@@ -146,7 +146,7 @@
 				</StackLayout>
 
 				<!-- TCP Fast Open -->
-				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+				<BoxView Color="Gray" HeightRequest="1"/>
 				<Grid Margin="0,10,0,0">
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="Auto" />
@@ -162,7 +162,7 @@
 				<Label Text="{x:Static resources:TextResource.New_EnableFastOpenDetail}" FontSize="Small" />
 
 				<!-- IPv6 TUN -->
-				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+				<BoxView Color="Gray" HeightRequest="1"/>
 				<Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto">
 					<Label Text="{x:Static resources:TextResource.New_EnableTunIPv6}" VerticalOptions="Center" FontSize="Medium" />
 					<Switch IsToggled="{Binding Item.EnableTunIPv6}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center"
@@ -171,7 +171,7 @@
 				<Label Text="{x:Static resources:TextResource.New_EnableTunIPv6Detail}" FontSize="Small" />
 
 				<!-- Prefer IPv6 -->
-				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+				<BoxView Color="Gray" HeightRequest="1"/>
 				<Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto">
 					<Label Text="{x:Static resources:TextResource.New_PreferIPv6}" VerticalOptions="Center" FontSize="Medium" />
 					<Switch IsToggled="{Binding Item.PreferIPv6}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center"
@@ -180,7 +180,7 @@
 				<Label Text="{x:Static resources:TextResource.New_PreferIPv6Detail}" FontSize="Small" />
 
 				<!-- Quic Support -->
-				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+				<BoxView Color="Gray" HeightRequest="1"/>
 				<Grid Margin="0,10,0,0">
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="Auto" />
@@ -233,7 +233,7 @@
 				<Label Text="{x:Static resources:TextResource.New_QuicTxUdpPayloadDetail}" FontSize="Small" IsVisible="{Binding Item.EnableQuic}" />
 
 				<!-- Only Quic For Debug -->
-				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+				<BoxView Color="Gray" HeightRequest="1"/>
 				<Grid Margin="0,10,0,0">
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="Auto" />
@@ -249,7 +249,7 @@
 				<Label Text="{x:Static resources:TextResource.New_EnableOnlyQuicForDebugDetail}" FontSize="Small" />
 
 				<!-- Output Debug Log -->
-				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
+				<BoxView Color="Gray" HeightRequest="1"/>
 				<Grid Margin="0,10,0,0">
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="Auto" />

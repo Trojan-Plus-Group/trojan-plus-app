@@ -53,7 +53,7 @@
                                  IsSelected="{Binding UI_Selected}"
                                  Style="{DynamicResource ListItemTextStyle}" FontSize="30" />
 
-							<ImageButton Source="icon_host_edit.png" Grid.Row="0" Grid.Column="1" HeightRequest="40" BackgroundColor="Transparent"
+							<ImageButton Source="{AppThemeBinding Light=icon_host_edit.png, Dark=icon_host_edit_dark.png}" Grid.Row="0" Grid.Column="1" HeightRequest="40" BackgroundColor="Transparent"
 										 HorizontalOptions="EndAndExpand" WidthRequest="40" VerticalOptions="Center" Clicked="OnItemEdit" 
 										 IsEnabled="{Binding UI_NotRunning}" Opacity="{Binding UI_NotRunningOpacity}"/>
 

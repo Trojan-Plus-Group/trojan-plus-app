@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Trojan Plus Group Authors.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+	<item>
+		<color android:color="#1C1C1C" />
+	</item>
+	<item>
+		<bitmap android:src="@drawable/trojan_plus_logo_dark" android:tileMode="disabled" />
+	</item>
+</layer-list>

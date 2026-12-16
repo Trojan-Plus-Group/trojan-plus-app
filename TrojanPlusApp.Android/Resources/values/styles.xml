@@ -12,14 +12,12 @@
 		<item name="windowActionBar">false</item>
 		<!-- Set theme colors from https://aka.ms/material-colors -->
 		<!-- colorPrimary is used for the default action bar background -->
-		<item name="colorPrimary">#000000</item>
+		<item name="colorPrimary">@color/control_primary</item>
 		<!-- colorPrimaryDark is used for the status bar -->
 		<item name="colorPrimaryDark">#000000</item>
 		<!-- colorAccent is used as the default value for colorControlActivated
          which is used to tint widgets -->
 		<item name="colorAccent">#FF4081</item>
-		<!-- You can also set colorControlNormal, colorControlActivated
-         colorControlHighlight and colorSwitchThumbNormal. -->
 		<item name="windowActionModeOverlay">true</item>
 
 		<item name="android:datePickerDialogTheme">@style/AppCompatDialogStyle</item>
@@ -31,14 +29,14 @@
 		<item name="android:activatedBackgroundIndicator">@color/ListViewSelected</item>
 	</style>
 
-	<style name="AppCompatDialogStyle" parent="Theme.AppCompat.Light.Dialog">
+	<style name="AppCompatDialogStyle" parent="Theme.AppCompat.DayNight.Dialog">
 		<item name="colorAccent">#FF4081</item>
 	</style>
 
 	<color name="ListViewSelected">#000000</color>
 	<color name="ListViewHighlighted">#404040</color>
 
-	<style name="MainTheme.Splash" parent ="Theme.AppCompat.Light.NoActionBar">
+	<style name="MainTheme.Splash" parent="Theme.AppCompat.DayNight.NoActionBar">
 		<item name="android:windowBackground">@drawable/splash_screen</item>
 		<item name="android:windowNoTitle">true</item>
 		<item name="android:windowFullscreen">true</item>

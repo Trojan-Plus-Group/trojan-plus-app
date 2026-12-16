@@ -151,9 +151,11 @@
   </ItemGroup>
   <ItemGroup>
     <BundleResource Include="Resources\icon_delete.png" />
+    <BundleResource Include="Resources\icon_host_edit.png" />
   </ItemGroup>
   <ItemGroup>
     <BundleResource Include="Resources\trojan_plus_logo.png" />
+    <BundleResource Include="Resources\*_dark.png" />
   </ItemGroup>
   <ItemGroup>
     <NativeReference Include="lib\trojan-ios.xcframework">

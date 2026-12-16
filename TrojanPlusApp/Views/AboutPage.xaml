@@ -17,7 +17,10 @@
 
 	<ContentPage.Resources>
 		<ResourceDictionary>
-			<Color x:Key="LightTextColor">#999999</Color>
+			<Style x:Key="AboutLink" TargetType="Span">
+				<Setter Property="TextColor" Value="{AppThemeBinding Light=Blue, Dark=#8AB4F8}" />
+				<Setter Property="TextDecorations" Value="Underline" />
+			</Style>
 		</ResourceDictionary>
 	</ContentPage.Resources>
 
@@ -29,7 +32,7 @@
 		<StackLayout VerticalOptions="FillAndExpand" HorizontalOptions="Fill">
 			<StackLayout Orientation="Horizontal" HorizontalOptions="Center" VerticalOptions="Center">
 				<ContentView Padding="0,10,0,10" VerticalOptions="FillAndExpand">
-					<Image Source="trojan_plus_logo.png" VerticalOptions="Center" HeightRequest="80" BackgroundColor="Transparent"/>
+					<Image Source="{AppThemeBinding Light=trojan_plus_logo.png, Dark=trojan_plus_logo_dark.png}" VerticalOptions="Center" HeightRequest="80" BackgroundColor="Transparent"/>
 				</ContentView>
 			</StackLayout>
 		</StackLayout>
@@ -41,7 +44,7 @@
 							<FormattedString.Spans>
 								<Span Text="Trojan Plus App " FontAttributes="Bold" FontSize="22" />
 								<Span Text=" v" />
-								<Span Text="{Binding AppVersion}" TextColor="{StaticResource LightTextColor}" />
+								<Span Text="{Binding AppVersion}" TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}" />
 							</FormattedString.Spans>
 						</FormattedString>
 					</Label.FormattedText>
@@ -72,7 +75,7 @@ You should have received a copy of the GNU General Public License along with thi
 					<Label.FormattedText>
 						<FormattedString>
 							<FormattedString.Spans>
-								<Span Text=".NET MAUI" TextColor="Blue" TextDecorations="Underline">
+								<Span Text=".NET MAUI" Style="{StaticResource AboutLink}">
 									<Span.GestureRecognizers>
 										<TapGestureRecognizer Command="{Binding ClickCommand}"
                                           CommandParameter="https://dotnet.microsoft.com/en-us/apps/maui" />
@@ -87,14 +90,14 @@ You should have received a copy of the GNU General Public License along with thi
 					<Label.FormattedText>
 						<FormattedString>
 							<FormattedString.Spans>
-								<Span Text="Trojan Plus Open Source Project " TextColor="Blue" TextDecorations="Underline">
+								<Span Text="Trojan Plus Open Source Project " Style="{StaticResource AboutLink}">
 									<Span.GestureRecognizers>
 										<TapGestureRecognizer Command="{Binding ClickCommand}"
                                           CommandParameter="https://github.com/Trojan-Plus-Group/trojan-plus" />
 									</Span.GestureRecognizers>
 								</Span>
-								<Span Text=" v" TextColor="{StaticResource LightTextColor}"/>
-								<Span Text="{Binding TrojanPlusVersion}" TextColor="{StaticResource LightTextColor}" />
+								<Span Text=" v" TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}"/>
+								<Span Text="{Binding TrojanPlusVersion}" TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}" />
 							</FormattedString.Spans>
 						</FormattedString>
 					</Label.FormattedText>
@@ -104,7 +107,7 @@ You should have received a copy of the GNU General Public License along with thi
 					<Label.FormattedText>
 						<FormattedString>
 							<FormattedString.Spans>
-								<Span Text="China Mainland IP list " TextColor="Blue" TextDecorations="Underline">
+								<Span Text="China Mainland IP list " Style="{StaticResource AboutLink}">
 									<Span.GestureRecognizers>
 										<TapGestureRecognizer Command="{Binding ClickCommand}"
                                           CommandParameter="https://github.com/17mon/china_ip_list" />
@@ -119,7 +122,7 @@ You should have received a copy of the GNU General Public License along with thi
 					<Label.FormattedText>
 						<FormattedString>
 							<FormattedString.Spans>
-								<Span Text="GFW Domain List " TextColor="Blue" TextDecorations="Underline">
+								<Span Text="GFW Domain List " Style="{StaticResource AboutLink}">
 									<Span.GestureRecognizers>
 										<TapGestureRecognizer Command="{Binding ClickCommand}"
                                           CommandParameter="https://github.com/cokebar/gfwlist2dnsmasq" />

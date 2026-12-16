@@ -526,4 +526,16 @@
   <data name="Notification_AutoSsidUnknown" xml:space="preserve">
     <value>Wi-Fi name unavailable. Check location permission and system location.</value>
   </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Settings_ThemeSystem" xml:space="preserve">
+    <value>Follow system</value>
+  </data>
+  <data name="Settings_ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Settings_ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
 </root>

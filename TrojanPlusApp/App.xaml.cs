@@ -25,6 +25,7 @@ namespace TrojanPlusApp
     using System.Threading.Tasks;
     using Microsoft.Maui.Controls;
     using TrojanPlusApp.Models;
+    using TrojanPlusApp.Services;
     using TrojanPlusApp.Views;
 
     public partial class App : Application
@@ -61,6 +62,7 @@ namespace TrojanPlusApp
         public App()
         {
             InitializeComponent();
+            UserAppTheme = DataStore.LoadSettings().GetAppTheme();
         }
 
         public void Initialize(string configPath, IStart starter)
@@ -68,6 +70,15 @@ namespace TrojanPlusApp
             Starter = starter;
             DataPathParent = configPath.Substring(0, configPath.LastIndexOf(Path.DirectorySeparatorChar));
             ConfigPath = configPath;
+        }
+
+        public void ApplyTheme(SettingsModel settings)
+        {
+            UserAppTheme = settings.GetAppTheme();
+
+            // MAUI only notifies its native handler when the effective theme changes.
+            // Pinning the current system theme still needs to update Android's night-mode policy.
+            Handler?.UpdateValue(nameof(UserAppTheme));
         }
 
         public void Start(SettingsModel settings)

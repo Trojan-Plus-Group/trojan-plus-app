@@ -27,6 +27,7 @@ namespace TrojanPlusApp.Views
     using Microsoft.Maui.ApplicationModel;
     using Microsoft.Maui.Controls;
     using Microsoft.Maui.Devices;
+    using TrojanPlusApp.Models;
     using TrojanPlusApp.Resx;
     using TrojanPlusApp.ViewModels;
 
@@ -45,6 +46,13 @@ namespace TrojanPlusApp.Views
             InitializeComponent();
 
             BindingContext = viewModel = new SettingsViewModel();
+            ThemePicker.SelectedIndex = (int)viewModel.Settings.Theme;
+            if (ThemePicker.SelectedIndex < 0)
+            {
+                ThemePicker.SelectedIndex = (int)ThemePreference.FollowSystem;
+            }
+
+            ThemePicker.SelectedIndexChanged += OnThemeChanged;
 
             // The static DataStore outlives the activity; unloaded pages must stop observing its SSIDs.
             WifiNetworks.Loaded += (_, _) => BindableLayout.SetItemsSource(WifiNetworks, viewModel.Settings.AutoStopWifi);
@@ -186,6 +194,18 @@ namespace TrojanPlusApp.Views
 
             base.OnDisappearing();
             _ = viewModel.DataStore.StoreToFile();
+        }
+
+        private async void OnThemeChanged(object? sender, EventArgs e)
+        {
+            if (ThemePicker.SelectedIndex < 0)
+            {
+                return;
+            }
+
+            viewModel.Settings.Theme = (ThemePreference)ThemePicker.SelectedIndex;
+            App.Instance.ApplyTheme(viewModel.Settings);
+            await viewModel.DataStore.StoreToFile();
         }
 
         private async Task RequestWifiLocationAsync()

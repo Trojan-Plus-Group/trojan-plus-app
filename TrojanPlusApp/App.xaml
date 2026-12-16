@@ -36,17 +36,35 @@
             </Style>
 
             <Style x:Key="ListItemDetailTextStyle" TargetType="Label" ApplyToDerivedTypes="True">
-                <Setter Property="TextColor" Value="Gray" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=Gray, Dark=#AAAAAA}" />
                 <Setter Property="FontSize" Value="20" />
             </Style>
             
+            <Style TargetType="Switch">
+                <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#FAFAFA, Dark=#EEEEEE}" />
+                <Setter Property="OnColor" Value="{AppThemeBinding Light=#FF4081, Dark=#FF80AB}" />
+                <Setter Property="OffColor" Value="{AppThemeBinding Light=#757575, Dark=#AAAAAA}" />
+                <Style.Triggers>
+                    <Trigger TargetType="Switch" Property="IsToggled" Value="True">
+                        <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#FF4081, Dark=#FF80AB}" />
+                    </Trigger>
+                    <Trigger TargetType="Switch" Property="IsEnabled" Value="False">
+                        <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#C7C7C7, Dark=#A0A0A0}" />
+                        <Setter Property="OnColor" Value="{AppThemeBinding Light=#C7C7C7, Dark=#777777}" />
+                        <Setter Property="OffColor" Value="{AppThemeBinding Light=#C7C7C7, Dark=#777777}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
             <Style TargetType="Entry" ApplyToDerivedTypes="True">
                 <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PrimaryTextColor}, Dark={StaticResource PrimaryTextColorDark}}" />
-                <Setter Property="PlaceholderColor" Value="Gray" />
+                <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light=Gray, Dark=#AAAAAA}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F4F4F4, Dark=#2E2E2E}" />
             </Style>
 
             <Style TargetType="Picker" ApplyToDerivedTypes="True">
                 <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PrimaryTextColor}, Dark={StaticResource PrimaryTextColorDark}}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F4F4F4, Dark=#2E2E2E}" />
             </Style>
 
 			<Style TargetType="NavigationPage">
@@ -62,12 +80,12 @@
 				<Setter Property="BorderWidth" Value="0" />
 				<Setter Property="BorderColor" Value="Transparent" />
 				<Setter Property="TextColor" Value="#FFFFFF" />
-				<Setter Property="BackgroundColor" Value="#000000"/>
+				<Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Black, Dark=#666666}" />
 				<Style.Triggers>
 					<Trigger TargetType="Button"
                              Property="IsEnabled"
                              Value="False">
-						<Setter Property="TextColor" Value="#808080" />
+						<Setter Property="TextColor" Value="{AppThemeBinding Light=#808080, Dark=#B0B0B0}" />
 						<Setter Property="BackgroundColor" Value="#404040"/>
 					</Trigger>
 				</Style.Triggers>
