@@ -10,6 +10,7 @@
     <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <Compile Include="../../TrojanPlusApp.Android/AutoSwitchDecision.cs" Link="AutoSwitchDecision.cs" />
+    <Compile Include="../../TrojanPlusApp.Android/AutoSwitchSsidCache.cs" Link="AutoSwitchSsidCache.cs" />
     <Compile Include="../../TrojanPlusApp/Models/SettingsModel.cs" Link="SettingsModel.cs" />
     <Compile Include="../../TrojanPlusApp/Models/NotificationModel.cs" Link="NotificationModel.cs" />
   </ItemGroup>
