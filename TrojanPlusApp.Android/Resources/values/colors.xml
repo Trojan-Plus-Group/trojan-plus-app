@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<color name="launcher_background">#000000</color>
-	<color name="control_primary">#000000</color>
-	<color name="colorPrimary">#3F51B5</color>
-	<color name="colorPrimaryDark">#303F9F</color>
-	<color name="colorAccent">#FF4081</color>
+	<color name="control_blue">#1565C0</color>
+	<color name="status_bar">#212121</color>
+	<color name="navigation_bar">#FFFFFF</color>
+	<bool name="light_navigation_bar">true</bool>
+	<item type="id" name="navigation_bar_protection" />
+	<!-- MAUI uses colorPrimary behind the transparent status bar on edge-to-edge windows. -->
+	<color name="colorPrimary">@color/status_bar</color>
+	<color name="colorPrimaryDark">@color/status_bar</color>
+	<color name="colorAccent">@color/control_blue</color>
 </resources>

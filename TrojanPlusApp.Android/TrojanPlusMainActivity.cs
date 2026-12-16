@@ -30,10 +30,15 @@ namespace TrojanPlusApp.Droid
     using Android.OS;
     using Android.Runtime;
     using Android.Util;
+    using Android.Views;
     using AndroidX.Core.View;
+    using AndroidX.Core.View.Insets;
     using Microsoft.Maui.Storage;
     using TrojanPlusApp.Models;
     using TrojanPlusApp.Services;
+    using DialogFragment = AndroidX.Fragment.App.DialogFragment;
+    using Fragment = AndroidX.Fragment.App.Fragment;
+    using FragmentManager = AndroidX.Fragment.App.FragmentManager;
 
     [Activity(
         Name = "com.trojan_plus.android.TrojanPlusMainActivity",
@@ -126,12 +131,24 @@ namespace TrojanPlusApp.Droid
             }
         }
 
+        public override void OnConfigurationChanged(Android.Content.Res.Configuration newConfig)
+        {
+            base.OnConfigurationChanged(newConfig);
+            SetNavigationBar(Window);
+            foreach (var fragment in SupportFragmentManager.Fragments)
+            {
+                ModalBars.Update(fragment);
+            }
+        }
+
         internal static SettingsModel LoadSettings() => DataStore.LoadSettings();
 
         protected override void OnCreate(Bundle savedInstanceState)
         {
             ApplyNativeTheme(LoadSettings().Theme);
             base.OnCreate(savedInstanceState);
+            SupportFragmentManager.RegisterFragmentLifecycleCallbacks(new ModalBars(), false);
+            SetNavigationBar(Window);
 
             const string migration = "CancelledLegacyAutoJob";
             if (!Preferences.Get(migration, false))
@@ -139,15 +156,6 @@ namespace TrojanPlusApp.Droid
                 ((JobScheduler)GetSystemService(JobSchedulerService)).Cancel(1001);
                 Preferences.Set(migration, true);
             }
-
-            // make status bar dark not black
-            if (!System.OperatingSystem.IsAndroidVersionAtLeast(35))
-            {
-                Window.SetStatusBarColor(Android.Graphics.Color.ParseColor("#212121"));
-            }
-
-            var windowInsetsController = new WindowInsetsControllerCompat(Window, Window.DecorView);
-            windowInsetsController.AppearanceLightStatusBars = false;
 
             // start MAUI
             Microsoft.Maui.ApplicationModel.Platform.Init(this, savedInstanceState);
@@ -200,6 +208,44 @@ namespace TrojanPlusApp.Droid
             visible = false;
             starter.Unbind();
             base.OnStop();
+        }
+
+        // MAUI presents modal pages in separate full-screen dialog windows.
+        private sealed class ModalBars : FragmentManager.FragmentLifecycleCallbacks
+        {
+            public static void Update(Fragment fragment)
+            {
+                if (fragment is DialogFragment modal && modal.Dialog?.Window is Window window)
+                {
+                    SetNavigationBar(window);
+                }
+            }
+
+            public override void OnFragmentStarted(FragmentManager fm, Fragment f) => Update(f);
+        }
+
+        private static void SetNavigationBar(Window window)
+        {
+            var decor = (ViewGroup)window.DecorView;
+            bool light = window.Context.Resources.GetBoolean(Resource.Boolean.light_navigation_bar);
+            var color = window.Context.GetColor(Resource.Color.navigation_bar);
+            new WindowInsetsControllerCompat(window, decor).AppearanceLightNavigationBars = light;
+            window.NavigationBarContrastEnforced = false;
+            if (!System.OperatingSystem.IsAndroidVersionAtLeast(35))
+            {
+                window.SetNavigationBarColor(new Android.Graphics.Color(color));
+                return;
+            }
+
+            // Android 15 forces edge-to-edge. Paint only the system inset, above the flyout too.
+            var bars = decor.FindViewById<ProtectionLayout>(Resource.Id.navigation_bar_protection);
+            if (bars == null)
+            {
+                bars = new ProtectionLayout(window.Context) { Id = Resource.Id.navigation_bar_protection };
+                decor.AddView(bars);
+            }
+
+            bars.SetProtections([new ColorProtection(WindowInsetsCompat.Side.Bottom, color)]);
         }
 
         private void ApplyNativeTheme(ThemePreference theme)
