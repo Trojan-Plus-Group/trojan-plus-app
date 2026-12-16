@@ -13,14 +13,37 @@ public class HostReorderCollectionViewHandler : CollectionViewHandler
     {
         return new ReorderableItemsViewAdapter<ReorderableItemsView, IGroupableItemsViewSource>(VirtualView, (view, context) =>
         {
-            var row = new ItemContentView(context);
-            if (view is ReorderableItemsView { CanReorderItems: true })
-            {
-                // ItemTouchHelper elevates this wrapper, not the opaque template inside it.
-                row.OutlineProvider = ViewOutlineProvider.Bounds;
-            }
-
-            return row;
+            return view is ReorderableItemsView { CanReorderItems: true }
+                ? new DragRow(context) { OutlineProvider = ViewOutlineProvider.Bounds }
+                : new ItemContentView(context);
         });
+    }
+
+    private sealed class DragRow : ItemContentView
+    {
+        public DragRow(Android.Content.Context context)
+            : base(context)
+        {
+        }
+
+        // ItemTouchHelper raises the wrapper on drag and restores its elevation in ClearView.
+        public override float Elevation
+        {
+            get => base.Elevation;
+            set
+            {
+                base.Elevation = value;
+                Foreground = value > 0 ? Context.GetDrawable(Resource.Drawable.host_drag_border) : null;
+            }
+        }
+
+        protected override void OnConfigurationChanged(Android.Content.Res.Configuration newConfig)
+        {
+            base.OnConfigurationChanged(newConfig);
+            if (Elevation > 0)
+            {
+                Foreground = Context.GetDrawable(Resource.Drawable.host_drag_border);
+            }
+        }
     }
 }

@@ -2,6 +2,7 @@
 <!-- Copyright (C) 2026 The Trojan Plus Group Authors.
      SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
+	<color name="host_drag_border">#757575</color>
 	<color name="control_blue">#90CAF9</color>
 	<color name="navigation_bar">#1C1C1C</color>
 	<bool name="light_navigation_bar">false</bool>
