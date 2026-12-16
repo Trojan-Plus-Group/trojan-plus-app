@@ -400,6 +400,33 @@ Check(oldNotifications.Count == 0 && newNotifications.SequenceEqual(new[]
     { nameof(HostsViewModel.ConnectBtnText), nameof(HostsViewModel.IsConnectBtnEnabled) }),
     "Only the newest host list must receive VPN status updates");
 Check(new DataStore().Settings.PreparedHostName == preparedHost, "Stop must keep the prepared name");
+store.SetHostRunningName(preparedHost);
+var selected = newest.CurretSelectHost;
+Check(selected?.HostName == "dependent", "Reorder fixture must select the last host");
+foreach (var move in new[] { (From: 2, To: 0, Index: 0), (From: 2, To: 0, Index: 1), (From: 1, To: 2, Index: 2) })
+{
+    newest.Items.Move(move.From, move.To);
+    await newest.StoreHostOrderAsync();
+    var reordered = new DataStore();
+    var savedHosts = new List<HostModel>();
+    reordered.FillHosts(savedHosts);
+    Check(savedHosts.Select(h => h.HostName).SequenceEqual(newest.Items.Select(h => h.HostName)) && savedHosts.Count == 3,
+        "Reorder must persist all hosts in display order");
+    Check(reordered.Settings.HostSelectedIdx == move.Index && ReferenceEquals(newest.CurretSelectHost, selected) && selected!.UI_Selected,
+        "Reorder must keep selection when the selected host moves or another host crosses it");
+    Check(reordered.Settings.PreparedHostName == preparedHost && reordered.Settings.HostRunningName == preparedHost &&
+        savedHosts.Single(h => h.HostName == "dependent").LoadBalance.SequenceEqual(dependent.LoadBalance),
+        "Reorder must not change VPN host names or load-balance references");
+}
+var expectedHostNames = newest.Items.Select(h => h.HostName).ToArray();
+foreach (var invalid in new[] { expectedHostNames[..2], new[] { "first", "first", "dependent" }, new[] { "missing", "renamed", "dependent" } })
+{
+    await store.ReorderHostsAsync(invalid);
+    var savedHosts = new List<HostModel>();
+    new DataStore().FillHosts(savedHosts);
+    Check(savedHosts.Select(h => h.HostName).SequenceEqual(expectedHostNames), "Invalid reorder must not change stored hosts");
+}
+Console.WriteLine("PASS: drag order persists, selection follows host identity, and invalid orders are ignored.");
 await store.DeleteItemAsync(preparedHost);
 Check(new DataStore().Settings.PreparedHostName == null, "Delete must clear the prepared name");
 Console.WriteLine("PASS: recreated host list add/delete and VPN notifications, external VPN start, VPN stop and prepared name persistence.");

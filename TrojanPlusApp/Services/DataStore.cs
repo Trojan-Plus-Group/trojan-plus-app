@@ -90,6 +90,36 @@ namespace TrojanPlusApp.Services
             return items.FindIndex(i => i.HostName.Equals(hostName)) != -1;
         }
 
+        public Task ReorderHostsAsync(IEnumerable<string> hostNames)
+        {
+            var hostsByName = items.ToDictionary(host => host.HostName);
+            var reordered = new List<HostModel>(items.Count);
+            foreach (var name in hostNames)
+            {
+                if (!hostsByName.Remove(name, out var host))
+                {
+                    return Task.CompletedTask;
+                }
+
+                reordered.Add(host);
+            }
+
+            if (hostsByName.Count != 0 || items.SequenceEqual(reordered))
+            {
+                return Task.CompletedTask;
+            }
+
+            if (Settings.HostSelectedIdx >= 0 && Settings.HostSelectedIdx < items.Count)
+            {
+                string selectedName = items[Settings.HostSelectedIdx].HostName;
+                Settings.HostSelectedIdx = reordered.FindIndex(host => host.HostName == selectedName);
+            }
+
+            items.Clear();
+            items.AddRange(reordered);
+            return StoreToFile();
+        }
+
         public async Task<bool> AddItemAsync(HostModel item)
         {
             items.Add(item);
