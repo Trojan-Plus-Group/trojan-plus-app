@@ -40,18 +40,20 @@
                 <Setter Property="FontSize" Value="20" />
             </Style>
             
+            <Color x:Key="ControlBlue">#1565C0</Color>
+
             <Style TargetType="Switch">
-                <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#FAFAFA, Dark=#EEEEEE}" />
-                <Setter Property="OnColor" Value="{AppThemeBinding Light=#FF4081, Dark=#FF80AB}" />
-                <Setter Property="OffColor" Value="{AppThemeBinding Light=#757575, Dark=#AAAAAA}" />
+                <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#757575, Dark=#BDBDBD}" />
+                <Setter Property="OnColor" Value="#90CAF9" />
+                <Setter Property="OffColor" Value="#9E9E9E" />
                 <Style.Triggers>
                     <Trigger TargetType="Switch" Property="IsToggled" Value="True">
-                        <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#FF4081, Dark=#FF80AB}" />
+                        <Setter Property="ThumbColor" Value="{AppThemeBinding Light={StaticResource ControlBlue}, Dark=#1976D2}" />
                     </Trigger>
                     <Trigger TargetType="Switch" Property="IsEnabled" Value="False">
-                        <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#C7C7C7, Dark=#A0A0A0}" />
-                        <Setter Property="OnColor" Value="{AppThemeBinding Light=#C7C7C7, Dark=#777777}" />
-                        <Setter Property="OffColor" Value="{AppThemeBinding Light=#C7C7C7, Dark=#777777}" />
+                        <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#BDBDBD, Dark=#707070}" />
+                        <Setter Property="OnColor" Value="{AppThemeBinding Light=#E0E0E0, Dark=#484848}" />
+                        <Setter Property="OffColor" Value="{AppThemeBinding Light=#E0E0E0, Dark=#484848}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -80,7 +82,7 @@
 				<Setter Property="BorderWidth" Value="0" />
 				<Setter Property="BorderColor" Value="Transparent" />
 				<Setter Property="TextColor" Value="#FFFFFF" />
-				<Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Black, Dark=#666666}" />
+				<Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Black, Dark={StaticResource ControlBlue}}" />
 				<Style.Triggers>
 					<Trigger TargetType="Button"
                              Property="IsEnabled"

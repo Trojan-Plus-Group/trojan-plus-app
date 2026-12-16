@@ -10,15 +10,17 @@
 		<item name="windowNoTitle">true</item>
 		<!--We will be using the toolbar so no need to show ActionBar-->
 		<item name="windowActionBar">false</item>
-		<!-- Set theme colors from https://aka.ms/material-colors -->
-		<!-- colorPrimary is used for the default action bar background -->
-		<item name="colorPrimary">@color/control_primary</item>
-		<!-- colorPrimaryDark is used for the status bar -->
-		<item name="colorPrimaryDark">#000000</item>
-		<!-- colorAccent is used as the default value for colorControlActivated
-         which is used to tint widgets -->
-		<item name="colorAccent">#FF4081</item>
+		<item name="colorPrimary">@color/colorPrimary</item>
+		<item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+		<item name="colorAccent">@color/colorAccent</item>
+		<item name="android:statusBarColor">@color/status_bar</item>
+		<item name="android:windowLightStatusBar">false</item>
+		<!-- An opaque light window colour forces dark icons even after a night-mode change. -->
+		<item name="android:navigationBarColor">@android:color/transparent</item>
+		<item name="android:windowLightNavigationBar">false</item>
 		<item name="windowActionModeOverlay">true</item>
+		<item name="alertDialogTheme">@style/AppCompatAlertStyle</item>
+		<item name="materialAlertDialogTheme">@style/MaterialAlertStyle</item>
 
 		<item name="android:datePickerDialogTheme">@style/AppCompatDialogStyle</item>
 
@@ -29,8 +31,16 @@
 		<item name="android:activatedBackgroundIndicator">@color/ListViewSelected</item>
 	</style>
 
+	<style name="AppCompatAlertStyle" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+		<item name="colorAccent">@color/colorAccent</item>
+	</style>
+
+	<style name="MaterialAlertStyle" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+		<item name="colorPrimary">@color/colorAccent</item>
+	</style>
+
 	<style name="AppCompatDialogStyle" parent="Theme.AppCompat.DayNight.Dialog">
-		<item name="colorAccent">#FF4081</item>
+		<item name="colorAccent">@color/colorAccent</item>
 	</style>
 
 	<color name="ListViewSelected">#000000</color>

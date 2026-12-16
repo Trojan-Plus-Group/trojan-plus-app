@@ -2,7 +2,9 @@
 <!-- Copyright (C) 2026 The Trojan Plus Group Authors.
      SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-	<color name="control_primary">#FF80AB</color>
+	<color name="control_blue">#90CAF9</color>
+	<color name="navigation_bar">#1C1C1C</color>
+	<bool name="light_navigation_bar">false</bool>
 	<color name="ListViewSelected">#505050</color>
 	<color name="ListViewHighlighted">#606060</color>
 </resources>
