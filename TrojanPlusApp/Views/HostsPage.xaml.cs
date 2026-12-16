@@ -42,6 +42,11 @@ namespace TrojanPlusApp.Views
             BindingContext = viewModel = new HostsViewModel();
         }
 
+        public async void OnReorderCompleted(object sender, EventArgs args)
+        {
+            await viewModel.StoreHostOrderAsync();
+        }
+
         public void OnItemSelected(object sender, EventArgs args)
         {
             var layout = (BindableObject)sender;

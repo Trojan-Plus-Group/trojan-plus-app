@@ -19,7 +19,8 @@
 	</ContentPage.ToolbarItems>
 
 	<Grid RowDefinitions="*, Auto">
-		<CollectionView x:Name="ItemsCollectionView" ItemsSource="{Binding Items}" Grid.Row="0">
+		<CollectionView x:Name="ItemsCollectionView" ItemsSource="{Binding Items}" Grid.Row="0"
+						CanReorderItems="True" ReorderCompleted="OnReorderCompleted">
 			<d:CollectionView.ItemsSource>
 				<x:Array Type="{x:Type models:HostModel}">
 					<models:HostModel HostName="Host 1 Name" HostAddress="vpn.example.com" HostPort="443"/>
@@ -28,7 +29,8 @@
 			</d:CollectionView.ItemsSource>
 			<CollectionView.ItemTemplate>
 				<DataTemplate x:DataType="models:HostModel">
-					<StackLayout Padding="5" Orientation="Horizontal" VerticalOptions="CenterAndExpand">
+					<StackLayout Padding="5" Orientation="Horizontal" VerticalOptions="CenterAndExpand"
+								 BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryBackgroundColor}, Dark={StaticResource PrimaryBackgroundColorDark}}">
 						<BoxView WidthRequest="5" Color="Transparent">
                             <BoxView.Triggers>
                                 <DataTrigger TargetType="BoxView" Binding="{Binding UI_Selected}" Value="True">

@@ -23,6 +23,7 @@ namespace TrojanPlusApp.ViewModels
 {
     using System;
     using System.Collections.ObjectModel;
+    using System.Linq;
     using System.Threading.Tasks;
     using TrojanPlusApp.Models;
 
@@ -94,6 +95,11 @@ namespace TrojanPlusApp.ViewModels
             }
 
             current = new WeakReference<HostsViewModel>(this);
+        }
+
+        public Task StoreHostOrderAsync()
+        {
+            return DataStore.ReorderHostsAsync(Items.Select(host => host.HostName));
         }
 
         public async Task AddItemAsync(HostModel item)

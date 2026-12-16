@@ -117,6 +117,7 @@ namespace TrojanPlusApp.ViewModels
         public bool IsConnectBtnEnabled { get; set; }
         public void SelectedHostItem(string name) { }
         public List<Models.HostModel> Items { get; } = new();
+        public Task StoreHostOrderAsync() => Task.CompletedTask;
         public Task AddItemAsync(Models.HostModel item) => Task.CompletedTask;
         public Task DeleteItemAsync(string? name) => Task.CompletedTask;
         public Task UpdateItemAsync(string? name, Models.HostModel item) => Task.CompletedTask;
