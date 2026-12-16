@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<color name="launcher_background">#000000</color>
+	<color name="host_drag_border">#BDBDBD</color>
 	<color name="control_blue">#1565C0</color>
 	<color name="status_bar">#212121</color>
 	<color name="navigation_bar">#FFFFFF</color>
