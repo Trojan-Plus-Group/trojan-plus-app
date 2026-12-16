@@ -123,6 +123,12 @@ namespace TrojanPlusApp.Droid
             Microsoft.Maui.ApplicationModel.Platform.OnRequestPermissionsResult(requestCode, permissions, grantResults);
 
             base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+            if (visible && (System.Array.IndexOf(permissions, Android.Manifest.Permission.AccessFineLocation) >= 0
+                || System.Array.IndexOf(permissions, Android.Manifest.Permission.AccessBackgroundLocation) >= 0))
+            {
+                UpdateAutoSwitch(LoadSettings());
+            }
+
             if (requestCode == BackgroundLocationRequest)
             {
                 var request = backgroundLocationRequest;

@@ -7,9 +7,11 @@ namespace TrojanPlusApp.Droid
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Threading.Tasks;
     using Android.App;
     using Android.Content;
     using Android.Content.PM;
+    using Android.Locations;
     using Android.Net;
     using Android.OS;
     using Android.Util;
@@ -27,6 +29,10 @@ namespace TrojanPlusApp.Droid
         private const string Tag = nameof(TrojanPlusAutoSwitchService);
         private readonly Handler handler = new Handler(Looper.MainLooper);
         private readonly Dictionary<long, NetworkCapabilities> networks = new Dictionary<long, NetworkCapabilities>();
+        private readonly AutoSwitchSsidCache ssids = new AutoSwitchSsidCache(
+            () => Task.Delay(TimeSpan.FromSeconds(5)),
+            () => Log.Warn(Tag, "Wi-Fi name could not be read after retry; applying any-Wi-Fi fallback"));
+        private LocationModeReceiver locationModeReceiver;
         private Java.Lang.Runnable evaluate;
         private ConnectivityManager connectivity;
         private ConnectivityManager.NetworkCallback callback;
@@ -76,17 +82,26 @@ namespace TrojanPlusApp.Droid
             }
 
             connectivity = (ConnectivityManager)GetSystemService(ConnectivityService);
-            callback = OperatingSystem.IsAndroidVersionAtLeast(31)
-                ? new WifiNetworkName.SsidCallback(UpdateNetwork)
-                : new PhysicalNetworkCallback(this);
+            callback = new PhysicalNetworkCallback(this);
             var request = new NetworkRequest.Builder()
                 .AddCapability(NetCapability.Internet).AddCapability(NetCapability.NotVpn).Build();
             connectivity.RegisterNetworkCallback(request, callback);
+            locationModeReceiver = new LocationModeReceiver(this);
+            var locationFilter = new IntentFilter(LocationManager.ModeChangedAction);
+            if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            {
+                RegisterReceiver(locationModeReceiver, locationFilter, ReceiverFlags.NotExported);
+            }
+            else
+            {
+                RegisterReceiver(locationModeReceiver, locationFilter);
+            }
         }
 
         public override StartCommandResult OnStartCommand(Intent intent, StartCommandFlags flags, int startId)
         {
             settings = TrojanPlusMainActivity.LoadSettings();
+            RefreshSsidAccess();
             if (!AutoSwitchDecision.IsEnabled(settings))
             {
                 StopSelf();
@@ -101,6 +116,7 @@ namespace TrojanPlusApp.Droid
         {
             destroyed = true;
             connectivity.UnregisterNetworkCallback(callback);
+            UnregisterReceiver(locationModeReceiver);
             handler.RemoveCallbacks(evaluate);
             TrojanPlusStarter.ManualOverrideRequested -= OnManualOverride;
             TrojanPlusStarter.VpnChanged -= OnVpnChanged;
@@ -173,6 +189,7 @@ namespace TrojanPlusApp.Droid
                 if (caps == null)
                 {
                     networks.Remove(network.NetworkHandle);
+                    ssids.Remove(network.NetworkHandle);
                 }
                 else
                 {
@@ -189,7 +206,15 @@ namespace TrojanPlusApp.Droid
             handler.PostDelayed(evaluate, delay);
         }
 
-        private (AutoTransport Transport, long Network, string Ssid, bool CanReadSsid) ReadNetwork()
+        private bool RefreshSsidAccess()
+        {
+            // The settings switch reflects Android permissions and system location, not a saved flag.
+            var canRead = WifiNetworkName.CanRead(this, background: true);
+            ssids.Update(canRead, settings.AutoStopWifi);
+            return canRead;
+        }
+
+        private (AutoTransport Transport, long Network) SelectNetwork()
         {
             // The default callback sees our VPN. Prefer connected Wi-Fi over cellular from the full
             // non-VPN set, not from callback order. Pick one Wi-Fi consistently during handover.
@@ -199,10 +224,59 @@ namespace TrojanPlusApp.Droid
             var cellular = networks.Keys.Where(network => networks[network].HasTransport(TransportType.Cellular))
                 .OrderBy(network => network).FirstOrDefault();
             var transport = AutoSwitchDecision.SelectTransport(wifi.Key != 0, cellular != 0);
-            var canReadSsid = wifi.Key != 0 && WifiNetworkName.CanRead(this, background: true);
-            var ssid = canReadSsid && settings.AutoStopWifi.Count > 0
-                ? WifiNetworkName.Read(this, wifi.Value, background: true) : null;
-            return (transport, wifi.Key != 0 ? wifi.Key : cellular, ssid, canReadSsid);
+            return (transport, wifi.Key != 0 ? wifi.Key : cellular);
+        }
+
+        private (AutoTransport Transport, long Network, string Ssid, bool CanReadSsid, bool Reading) ReadNetwork()
+        {
+            var (transport, network) = SelectNetwork();
+            var canRead = RefreshSsidAccess();
+            var read = ssids.GetOrRead(
+                transport == AutoTransport.Wifi ? network : 0,
+                () => ReadSsidAsync(network),
+                () => !destroyed && RefreshSsidAccess(),
+                out var started);
+            var reading = read?.IsCompleted == false;
+            if (started && reading)
+            {
+                _ = ScheduleWhenReadAsync(network, read);
+            }
+
+            var ssid = !reading && read?.IsCompletedSuccessfully == true ? read.Result : null;
+            return (transport, network, ssid, transport == AutoTransport.Wifi && canRead, reading);
+        }
+
+        private async Task<string> ReadSsidAsync(long network)
+        {
+            try
+            {
+                var ssid = await WifiNetworkName.ReadConnectedAsync(this, network);
+                Log.Debug(Tag, "Wi-Fi name read: " + (ssid == null ? "unknown" : "found"));
+                return ssid;
+            }
+            catch (Java.Lang.RuntimeException ex)
+            {
+                Log.Warn(Tag, $"Wi-Fi name read failed: {ex.GetType().Name}");
+                return null;
+            }
+        }
+
+        private async Task ScheduleWhenReadAsync(long network, Task<string> read)
+        {
+            try
+            {
+                await read.ConfigureAwait(false);
+            }
+            finally
+            {
+                handler.Post(() =>
+                {
+                    if (!destroyed && ssids.IsCurrent(network, read) && !handler.HasCallbacks(evaluate))
+                    {
+                        Evaluate();
+                    }
+                });
+            }
         }
 
         private void Evaluate()
@@ -219,7 +293,12 @@ namespace TrojanPlusApp.Droid
                 return;
             }
 
-            var (transport, network, ssid, canReadSsid) = ReadNetwork();
+            var (transport, network, ssid, canReadSsid, reading) = ReadNetwork();
+            if (reading)
+            {
+                return;
+            }
+
             Log.Debug(Tag, $"Network={transport}; paused={autoPaused}; manual={manualOverrideNetwork.HasValue}");
             if (!lastNetwork.Equals((transport, network)))
             {
@@ -250,7 +329,13 @@ namespace TrojanPlusApp.Droid
 
         private void Apply(bool running)
         {
-            var (transport, _, ssid, canReadSsid) = ReadNetwork();
+            var (transport, _, ssid, canReadSsid, reading) = ReadNetwork();
+            if (reading)
+            {
+                starter.Unbind();
+                return;
+            }
+
             pending = AutoSwitchDecision.Decide(transport, ssid, canReadSsid, settings, running, autoPaused, manualOverrideNetwork.HasValue);
             if (pending == AutoAction.Pause)
             {
@@ -283,8 +368,7 @@ namespace TrojanPlusApp.Droid
             SetAutoPaused(false);
             if (settings != null)
             {
-                var (transport, network, _, _) = ReadNetwork();
-                manualOverrideNetwork = (transport, network);
+                manualOverrideNetwork = SelectNetwork();
                 lastNetwork = manualOverrideNetwork.Value;
             }
 
@@ -330,6 +414,25 @@ namespace TrojanPlusApp.Droid
                 notificationTitle = title;
                 notificationHint = hint;
                 ((NotificationManager)GetSystemService(NotificationService)).Notify(NotificationId, BuildNotification());
+            }
+        }
+
+        private sealed class LocationModeReceiver : BroadcastReceiver
+        {
+            private readonly TrojanPlusAutoSwitchService service;
+
+            public LocationModeReceiver(TrojanPlusAutoSwitchService service)
+            {
+                this.service = service;
+            }
+
+            public override void OnReceive(Context context, Intent intent)
+            {
+                if (!service.destroyed && service.settings != null)
+                {
+                    service.RefreshSsidAccess();
+                    service.Schedule();
+                }
             }
         }
 

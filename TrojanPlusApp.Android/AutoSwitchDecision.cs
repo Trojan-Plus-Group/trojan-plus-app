@@ -40,12 +40,7 @@ namespace TrojanPlusApp.Droid
 
             if (transport == AutoTransport.Wifi && settings.AutoStopWifi.Count > 0)
             {
-                if (canReadSsid && ssid == null)
-                {
-                    return AutoAction.Nothing;
-                }
-
-                if (!canReadSsid || settings.AutoStopWifi.Contains(ssid))
+                if (!canReadSsid || ssid == null || settings.AutoStopWifi.Contains(ssid))
                 {
                     return vpnRunning ? AutoAction.Pause : AutoAction.Nothing;
                 }
