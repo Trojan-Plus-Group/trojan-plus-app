@@ -89,6 +89,17 @@
 				</Grid>
 				<Label Text="{x:Static resources:TextResource.New_HostSSLVerifyDetail}" FontSize="Small" />
 
+				<Grid Margin="0,10,0,0" ColumnDefinitions="Auto,*" IsEnabled="{Binding IsHostEditable}">
+					<Label Text="{x:Static resources:TextResource.New_HostCustomSNI}" VerticalOptions="Center" FontSize="Medium" />
+					<Switch x:Name="Switch_CustomSNI" IsToggled="{Binding Item.UseCustomSNI}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center"
+							SemanticProperties.Description="{x:Static resources:TextResource.New_HostCustomSNI}" />
+				</Grid>
+				<Label Text="{x:Static resources:TextResource.New_HostCustomSNIDetail}" FontSize="Small" />
+				<Entry Text="{Binding Item.CustomSNI}" Placeholder="{x:Static resources:TextResource.New_HostCustomSNIHolder}" FontSize="Small"
+					   IsVisible="{Binding Source={x:Reference Switch_CustomSNI}, Path=IsToggled, Mode=OneWay, x:DataType=Switch}"
+					   IsEnabled="{Binding IsHostEditable}" Keyboard="Url" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+					   SemanticProperties.Description="{x:Static resources:TextResource.New_HostCustomSNI}" />
+
 				<!-- Enabling Pipeline  -->
 				<BoxView Color="Gray" WidthRequest="1" HeightRequest="1"/>
 				<Grid Margin="0,10,0,0">

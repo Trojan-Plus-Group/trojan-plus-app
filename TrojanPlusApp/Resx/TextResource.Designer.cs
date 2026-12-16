@@ -760,6 +760,14 @@ namespace TrojanPlusApp.Resx {
             }
         }
         
+        public static string New_HostCustomSNI => ResourceManager.GetString("New_HostCustomSNI", resourceCulture);
+
+        public static string New_HostCustomSNIDetail => ResourceManager.GetString("New_HostCustomSNIDetail", resourceCulture);
+
+        public static string New_HostCustomSNIHolder => ResourceManager.GetString("New_HostCustomSNIHolder", resourceCulture);
+
+        public static string New_HostCustomSNIInvalid => ResourceManager.GetString("New_HostCustomSNIInvalid", resourceCulture);
+
         /// <summary>
         ///   Looks up a localized string similar to Verify Host Domain.
         /// </summary>
@@ -770,7 +778,7 @@ namespace TrojanPlusApp.Resx {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to CAUTION: Whether verify certification of host domain, please DO check this option if you want to go through the real GFW and fill host address as a domain instead of IP. .
+        ///   Looks up a localized string similar to Keep this on to verify the server certificate against the server address or Custom SNI.
         /// </summary>
         public static string New_HostSSLVerifyDetail {
             get {

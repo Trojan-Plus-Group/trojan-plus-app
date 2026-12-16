@@ -259,11 +259,23 @@
   <data name="New_HostPortTitle" xml:space="preserve">
     <value>Host Opening Port:</value>
   </data>
+  <data name="New_HostCustomSNI" xml:space="preserve">
+    <value>Custom SNI</value>
+  </data>
+  <data name="New_HostCustomSNIDetail" xml:space="preserve">
+    <value>Use this when the server address differs from the name on its certificate. For example, to reach a server with a certificate for bbb.com through a port forwarder at aaa.com, enter aaa.com as the server address and bbb.com here. With Verify Host Domain on, the certificate is checked against the name entered here. SNI is sent in plaintext during the handshake.</value>
+  </data>
+  <data name="New_HostCustomSNIHolder" xml:space="preserve">
+    <value>bbb.com</value>
+  </data>
+  <data name="New_HostCustomSNIInvalid" xml:space="preserve">
+    <value>Enter a valid hostname or IP address for Custom SNI, without a scheme, path, or port.</value>
+  </data>
   <data name="New_HostSSLVerify" xml:space="preserve">
     <value>Verify Host Domain</value>
   </data>
   <data name="New_HostSSLVerifyDetail" xml:space="preserve">
-    <value>CAUTION: Whether verify certification of host domain, please DO check this option if you want to go through the real GFW and fill host address as a domain instead of IP. </value>
+    <value>Keep this on to verify the server certificate against the server address or Custom SNI.</value>
   </data>
   <data name="New_LoadBalanceDelHostAsk" xml:space="preserve">
     <value>Do you want to delete '{0}' loadbalance node?</value>

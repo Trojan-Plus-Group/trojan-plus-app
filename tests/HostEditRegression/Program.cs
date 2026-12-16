@@ -69,6 +69,57 @@ var bundledFiles = new (string Name, string Content)[]
     ("cn_ips_list", TextResource.cn_mainland_ips),
     ("cacert", TextResource.cacert),
 };
+Check(!oldHost.UseCustomSNI && oldHost.CustomSNI == string.Empty,
+    "Legacy host must default to custom SNI off and empty");
+foreach (var (enabled, value, expected) in new[]
+{
+    (false, "certificate.example", "example.com"),
+    (true, "  certificate.example  ", "certificate.example"),
+    (true, "", "example.com"),
+    (true, "  ", "example.com"),
+})
+{
+    var host = Host("sni");
+    host.UseCustomSNI = enabled;
+    host.CustomSNI = value;
+    var saved = Newtonsoft.Json.JsonConvert.DeserializeObject<HostModel>(Newtonsoft.Json.JsonConvert.SerializeObject(host))!;
+    Check(saved.UseCustomSNI == enabled && saved.CustomSNI == value, "Host JSON must retain custom SNI options");
+    var config = Newtonsoft.Json.Linq.JObject.Parse(TrojanPlusApp.Droid.VpnRunConfig.Resolve(saved.PrepareConfig(viewModel), 42));
+    Check((string?)config["ssl"]!["sni"] == expected && (string?)config["remote_addr"] == host.HostAddress,
+        "Custom SNI must not change the connection address");
+    Check((bool)config["ssl"]!["verify"]! && (bool)config["ssl"]!["verify_hostname"]!, "Custom SNI must preserve verification");
+}
+var member = Host("sni-member");
+member.EnablePipeline = true;
+member.UseCustomSNI = true;
+member.CustomSNI = "  member.example  ";
+viewModel.Items.Add(member);
+var primary = Host("sni-primary");
+primary.UseCustomSNI = true;
+primary.CustomSNI = "primary.example";
+primary.LoadBalance.Add(member.HostName);
+var primaryConfig = Newtonsoft.Json.Linq.JObject.Parse(TrojanPlusApp.Droid.VpnRunConfig.Resolve(primary.PrepareConfig(viewModel), 42));
+var memberPath = (string)primaryConfig["experimental"]!["pipeline_loadbalance_configs"]![0]!;
+var memberConfig = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(memberPath));
+Check((string?)primaryConfig["ssl"]!["sni"] == "primary.example" && (string?)memberConfig["ssl"]!["sni"] == "member.example",
+    "Primary and load-balance member must each use their own SNI");
+viewModel.Items.Remove(member);
+File.Delete(memberPath);
+
+foreach (string valid in new[] { "  bbb.com  ", "localhost", "xn--bcher-kva.example", "192.0.2.1", "2001:db8::1" })
+{
+    member.CustomSNI = valid;
+    Check(member.IsCustomSNIValid(), $"Must accept SNI: {valid}");
+}
+foreach (string invalid in new[] { "", "  ", "bbb .com", "https://bbb.com", "bbb.com/path", "bbb.com:443", "[2001:db8::1]:443", "a..b", "-a.example" })
+{
+    member.CustomSNI = invalid;
+    Check(!member.IsCustomSNIValid(), $"Must reject SNI: {invalid}");
+}
+member.UseCustomSNI = false;
+Check(member.IsCustomSNIValid(), "Disabled custom SNI must not prevent saving");
+Console.WriteLine("PASS: custom SNI legacy defaults, override, fallback, verification, load balance and validation.");
+
 var bundledHost = Host("bundled-files");
 foreach (var (name, content) in bundledFiles)
 {
