@@ -1,12 +1,12 @@
 {
-  "core_sha": "8d4967b1c147b3f71d3518fbfce1a114fbce0645",
+  "core_sha": "38dbefd34a18f5673f27c4242b0553521318c77b",
   "core_branch": "master",
   "ndk": "27.2.12479018",
   "android_api": 31,
   "ssl_keylog": "OFF",
-  "build": "detached core worktree with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, QUIC ON, SSL key logging OFF; TUN receive write-completion lifetime fix (core PR #71 merged; built from 7a7ff02, source tree identical to master 416a4c3, master 8d4967b adds only a CI change)",
+  "build": "detached core worktree at tag 10.5.1 with local recursive submodules; isolated per-ABI build/output directories, linux-x86_64 NDK prefix, nice -n 19 and --parallel 3; Release, static libc++, Android logging, 16 KiB pages, QUIC ON, SSL key logging OFF; core release 10.5.1",
   "libs": {
-    "arm64-v8a": "0b8d5b7a2a338f48ec0c8ad987d2171f7b35cc5f4793128f62ad6b51ad4dfcab",
-    "x86_64": "facdcb5f96f3169cf596d7218b417b5ead6cb4b42b5d3fc6a645327ee99b7b48"
+    "arm64-v8a": "2be342904bd4177f14428e93006d1fee788cf8ca077d441ac78f18f30aef02c6",
+    "x86_64": "31825fa66ce0ae5341df32f63904c335be32ee825a4bc53a2794d6d986863877"
   }
 }
